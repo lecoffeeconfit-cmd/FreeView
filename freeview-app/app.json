@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "FreeView",
+    "slug": "freeview",
+    "scheme": "freeview",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.freeview.global"
+    },
+    "android": {
+      "package": "com.freeview.global"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./public/favicon.svg",
+      "name": "FreeView — entertainment without borders",
+      "shortName": "FreeView",
+      "themeColor": "#101522",
+      "backgroundColor": "#101522"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": true,
+          "enableBackgroundRecording": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

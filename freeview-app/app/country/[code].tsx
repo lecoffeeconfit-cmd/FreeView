@@ -1,0 +1,97 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AppShell, ActionButton, PageHeader } from '../../src/components/AppShell';
+import { StationCard } from '../../src/components/StationCard';
+import { colors } from '../../src/theme';
+import type { Country, RadioStation } from '../../src/types';
+import { radioCountries, searchStations } from '../../src/services/radio';
+import { tvProviders } from '../../src/services/providers';
+import { usePreferences } from '../../src/state/PreferencesContext';
+import { useRadioPlayer } from '../../src/state/RadioPlayerContext';
+
+function flagFor(code: string) {
+  return /^[A-Z]{2}$/i.test(code)
+    ? String.fromCodePoint(...code.toUpperCase().split('').map((letter) => 127397 + letter.charCodeAt(0)))
+    : '◎';
+}
+
+function chips(values: string[], color = colors.blue) {
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 9 }}>{values.map((value) => <View key={value} style={{ borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#192A3C', borderWidth: 1, borderColor: '#30475D' }}><Text style={{ color, fontSize: 11, fontWeight: '800' }}>{value}</Text></View>)}</View>;
+}
+
+export default function CountryProfilePage() {
+  const { code: rawCode } = useLocalSearchParams<{ code?: string }>();
+  const code = (rawCode ?? '').toUpperCase();
+  const router = useRouter();
+  const [country, setCountry] = useState<Country | null>(null);
+  const [stations, setStations] = useState<RadioStation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const { toggleCountry, isCountrySaved, toggleStation, isStationSaved } = usePreferences();
+  const { playStation } = useRadioPlayer();
+
+  useEffect(() => {
+    if (!/^[A-Z]{2}$/.test(code)) {
+      setError('This country link is not valid. Return to Explore and choose a country.');
+      setLoading(false);
+      return;
+    }
+    let alive = true;
+    Promise.all([radioCountries(250), searchStations({ countryCode: code, limit: 18 })])
+      .then(([countries, results]) => {
+        if (!alive) return;
+        const found = countries.find((item) => item.iso_3166_1.toUpperCase() === code);
+        setCountry(found ?? { name: code, iso_3166_1: code, stationcount: results.length });
+        setStations(results);
+      })
+      .catch(() => { if (alive) setError('Country radio data is not available right now. You can retry from Explore.'); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [code]);
+
+  const languages = useMemo(() => Array.from(new Set(stations.flatMap((station) => (station.language || '').split(',').map((item) => item.trim()).filter(Boolean)))).slice(0, 8), [stations]);
+  const genres = useMemo(() => Array.from(new Set(stations.flatMap((station) => (station.tags || '').split(',').map((item) => item.trim()).filter(Boolean)))).slice(0, 12), [stations]);
+  const officialTv = tvProviders.filter((provider) => provider.countryCodes.includes(code));
+
+  return <AppShell>
+    <PageHeader eyebrow="Country profile" title={`${country ? `${flagFor(country.iso_3166_1)}  ${country.name}` : code || 'Country'}`} description="A country page built from current directory data. Station counts and languages reflect the results available from the linked catalog." right={country ? <Pressable onPress={() => toggleCountry(country)} style={{ paddingHorizontal: 13, paddingVertical: 10, borderRadius: 13, borderWidth: 1, borderColor: isCountrySaved(code) ? colors.yellow : colors.line, backgroundColor: '#172435' }}><Text style={{ color: isCountrySaved(code) ? colors.yellow : colors.white, fontWeight: '900' }}>{isCountrySaved(code) ? '★ Saved' : '☆ Save country'}</Text></Pressable> : undefined} />
+    {loading ? <ActivityIndicator color={colors.blue} style={{ padding: 30 }} /> : null}
+    {error ? <Text style={{ color: colors.coral, marginBottom: 18 }}>{error}</Text> : null}
+    {!loading && country ? <>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 24 }}>
+        <View style={{ minWidth: 165, flex: 1, padding: 16, borderRadius: 17, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>Directory station count</Text><Text style={{ color: colors.white, fontSize: 25, fontWeight: '900', marginTop: 4 }}>{country.stationcount.toLocaleString()}</Text></View>
+        <View style={{ minWidth: 165, flex: 1, padding: 16, borderRadius: 17, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>Current radio results</Text><Text style={{ color: colors.white, fontSize: 25, fontWeight: '900', marginTop: 4 }}>{stations.length}</Text></View>
+        <View style={{ minWidth: 165, flex: 1, padding: 16, borderRadius: 17, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>Official TV destinations</Text><Text style={{ color: colors.white, fontSize: 25, fontWeight: '900', marginTop: 4 }}>{officialTv.length}</Text></View>
+      </View>
+
+      <View style={{ borderRadius: 20, padding: 18, marginBottom: 20, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}>
+        <Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>Languages in these station listings</Text>
+        {languages.length ? chips(languages) : <Text style={{ color: colors.muted, marginTop: 7 }}>The returned stations did not provide language metadata.</Text>}
+        <Text style={{ color: colors.white, fontSize: 15, fontWeight: '900', marginTop: 17 }}>Station tags and genres</Text>
+        {genres.length ? chips(genres, colors.green) : <Text style={{ color: colors.muted, marginTop: 7 }}>No genre tags were supplied in these results.</Text>}
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 11 }}>
+        <View><Text style={{ color: colors.white, fontSize: 20, fontWeight: '900' }}>Radio stations</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>Directory entries for {country.name}</Text></View>
+        <Pressable onPress={() => router.push({ pathname: '/radio', params: { countrycode: code } })}><Text style={{ color: colors.blue, fontWeight: '900' }}>Browse all</Text></Pressable>
+      </View>
+      {stations.length ? <View style={{ gap: 9, marginBottom: 26 }}>{stations.slice(0, 8).map((station) => <StationCard key={station.stationuuid} station={station} onPlay={() => playStation(station)} saved={isStationSaved(station.stationuuid)} onSave={() => toggleStation(station)} />)}</View> : <Text style={{ color: colors.muted, marginBottom: 24 }}>No radio stations were returned for this country.</Text>}
+
+      <View style={{ borderRadius: 20, padding: 18, marginBottom: 20, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}>
+        <Text style={{ color: colors.white, fontSize: 19, fontWeight: '900' }}>Official television</Text>
+        <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 19, marginTop: 5 }}>Only providers with a checked country entry appear here. FreeView opens the broadcaster's own service; access can still vary by territory.</Text>
+        {officialTv.length ? officialTv.map((provider) => <View key={provider.name} style={{ padding: 14, marginTop: 12, borderRadius: 15, backgroundColor: '#1E3043', borderWidth: 1, borderColor: '#354E67' }}><Text style={{ color: colors.white, fontWeight: '900' }}>{provider.name}</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{provider.region}</Text><Pressable onPress={() => Linking.openURL(provider.href)} style={{ alignSelf: 'flex-start', marginTop: 10 }}><Text style={{ color: colors.blue, fontWeight: '900' }}>Open official destination</Text></Pressable></View>) : <Text style={{ color: colors.muted, marginTop: 12 }}>FreeView has no checked official TV destination for this country in the current directory.</Text>}
+      </View>
+
+      <View style={{ borderRadius: 20, padding: 18, marginBottom: 24, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}>
+        <Text style={{ color: colors.white, fontSize: 19, fontWeight: '900' }}>Movies and more</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 6 }}>The current movie catalog is not reliably tagged by country of origin. Search titles that mention {country.name}, then check the provider page for item details and rights information.</Text>
+        <View style={{ flexDirection: 'row', gap: 9, flexWrap: 'wrap', marginTop: 15 }}>
+          <ActionButton label={`Search ${country.name} titles`} onPress={() => router.push({ pathname: '/search', params: { q: country!.name } })} />
+          <ActionButton label="Browse movies" secondary onPress={() => router.push('/movies')} />
+        </View>
+      </View>
+    </> : null}
+  </AppShell>;
+}

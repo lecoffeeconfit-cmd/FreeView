@@ -1,0 +1,146 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { useRouter } from 'expo-router';
+import { AppShell, PageHeader } from '../src/components/AppShell';
+import { colors, shadow } from '../src/theme';
+import type { Country } from '../src/types';
+import { radioCountries } from '../src/services/radio';
+import { usePreferences } from '../src/state/PreferencesContext';
+
+// Approximate country centers keep the discovery globe lightweight and usable offline.
+// Countries without a plotted marker remain available in the searchable list below.
+const countryCenters: Record<string, { x: number; y: number }> = {
+  CA: { x: 27, y: 25 }, US: { x: 27, y: 37 }, MX: { x: 31, y: 48 }, BR: { x: 42, y: 62 },
+  AR: { x: 41, y: 75 }, GB: { x: 49, y: 31 }, FR: { x: 51, y: 34 }, DE: { x: 54, y: 32 },
+  ES: { x: 49, y: 40 }, NG: { x: 53, y: 51 }, ZA: { x: 56, y: 68 }, EG: { x: 58, y: 44 },
+  IN: { x: 69, y: 46 }, CN: { x: 75, y: 37 }, JP: { x: 84, y: 39 }, KR: { x: 81, y: 40 },
+  ID: { x: 77, y: 59 }, AU: { x: 83, y: 69 }, NZ: { x: 91, y: 79 },
+};
+
+function flagFor(code: string) {
+  if (!/^[A-Z]{2}$/i.test(code)) return '◎';
+  return String.fromCodePoint(...code.toUpperCase().split('').map((letter) => 127397 + letter.charCodeAt(0)));
+}
+
+function Globe({ countries, selectedCode, onSelect, diameter }: {
+  countries: Country[];
+  selectedCode?: string;
+  onSelect: (country: Country) => void;
+  diameter: number;
+}) {
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const animation = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 1800, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 1800, useNativeDriver: true }),
+    ]));
+    animation.start();
+    return () => animation.stop();
+  }, [pulse]);
+
+  const markers = countries.filter((country) => countryCenters[country.iso_3166_1.toUpperCase()]).slice(0, 14);
+  return (
+    <View style={{ width: diameter, height: diameter, alignSelf: 'center', marginVertical: 22 }}>
+      <View style={{ position: 'absolute', left: '8%', top: '8%', width: '84%', height: '84%', borderRadius: diameter, borderWidth: 1, borderColor: '#4FC9F3', opacity: 0.18 }} />
+      <View style={{ position: 'absolute', left: '2%', top: '2%', width: '96%', height: '96%', borderRadius: diameter, borderWidth: 1, borderColor: '#3B86A8', opacity: 0.3 }} />
+      <View style={{ flex: 1, overflow: 'hidden', borderRadius: diameter, borderWidth: 2, borderColor: '#4A9FC1', backgroundColor: '#10283C', ...shadow }}>
+        <View style={{ position: 'absolute', inset: 0, backgroundColor: '#183E53', opacity: 0.4 }} />
+        {/* Latitude and longitude lines give the map a globe-like, readable frame. */}
+        {['23%', '42%', '58%', '77%'].map((top) => <View key={top} style={{ position: 'absolute', left: '-5%', top, width: '110%', height: '16%', borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#69B7D0', borderRadius: diameter, opacity: 0.23 }} />)}
+        <View style={{ position: 'absolute', left: '25%', top: '-2%', width: '50%', height: '104%', borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#69B7D0', borderRadius: diameter, opacity: 0.22 }} />
+        <View style={{ position: 'absolute', left: '8%', top: '-2%', width: '84%', height: '104%', borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#69B7D0', borderRadius: diameter, opacity: 0.17 }} />
+        {/* Soft, simplified land shapes make the globe recognizable without fake channel markers. */}
+        <View style={{ position: 'absolute', left: '13%', top: '23%', width: '27%', height: '19%', borderRadius: 44, backgroundColor: '#3A897E', transform: [{ rotate: '-25deg' }], opacity: 0.72 }} />
+        <View style={{ position: 'absolute', left: '36%', top: '43%', width: '12%', height: '29%', borderRadius: 30, backgroundColor: '#438B78', transform: [{ rotate: '13deg' }], opacity: 0.72 }} />
+        <View style={{ position: 'absolute', left: '49%', top: '30%', width: '10%', height: '14%', borderRadius: 28, backgroundColor: '#589B7D', transform: [{ rotate: '-20deg' }], opacity: 0.8 }} />
+        <View style={{ position: 'absolute', left: '51%', top: '42%', width: '15%', height: '26%', borderRadius: 34, backgroundColor: '#4A947A', transform: [{ rotate: '-7deg' }], opacity: 0.78 }} />
+        <View style={{ position: 'absolute', left: '58%', top: '25%', width: '31%', height: '28%', borderRadius: 48, backgroundColor: '#498E7B', transform: [{ rotate: '10deg' }], opacity: 0.76 }} />
+        <View style={{ position: 'absolute', left: '77%', top: '62%', width: '13%', height: '11%', borderRadius: 30, backgroundColor: '#559579', transform: [{ rotate: '19deg' }], opacity: 0.78 }} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: '45%', top: '45%', width: '10%', height: '10%', borderRadius: diameter, borderWidth: 2, borderColor: colors.yellow, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.42] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.35] })] }} />
+        {markers.map((country) => {
+          const point = countryCenters[country.iso_3166_1.toUpperCase()];
+          const selected = selectedCode === country.iso_3166_1;
+          return <Pressable key={country.iso_3166_1} onPress={() => onSelect(country)} accessibilityRole="button" accessibilityLabel={`${country.name}, ${country.stationcount} directory stations`} hitSlop={8} style={({ pressed }) => ({ position: 'absolute', left: `${point.x}%`, top: `${point.y}%`, width: selected ? 19 : 15, height: selected ? 19 : 15, marginLeft: -8, marginTop: -8, borderRadius: 12, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: selected ? colors.yellow : colors.blue, transform: [{ scale: pressed ? 1.18 : 1 }], shadowColor: colors.blue, shadowOpacity: 0.85, shadowRadius: 8, elevation: 5 })} />;
+        })}
+        <View pointerEvents="none" style={{ position: 'absolute', right: 16, top: 16, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10, backgroundColor: '#0D1D2B', borderWidth: 1, borderColor: '#34566B' }}><Text style={{ color: colors.green, fontSize: 9, fontWeight: '900', letterSpacing: 1 }}>DIRECTORY LIVE</Text></View>
+      </View>
+    </View>
+  );
+}
+
+export default function ExplorePage() {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [mode, setMode] = useState<'globe' | 'list'>('globe');
+  const [selected, setSelected] = useState<Country | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const { toggleCountry, isCountrySaved } = usePreferences();
+
+  useEffect(() => {
+    radioCountries(250).then((items) => {
+      setCountries(items);
+      setSelected(items.find((item) => item.iso_3166_1 === 'US') ?? items[0] ?? null);
+    }).catch(() => setError('Country data is not available right now.')).finally(() => setLoading(false));
+  }, []);
+
+  const filtered = useMemo(() => countries.filter((country) => country.name.toLowerCase().includes(query.toLowerCase()) || country.iso_3166_1.toLowerCase().includes(query.toLowerCase())), [countries, query]);
+  const visibleCountries = showAll ? filtered : filtered.slice(0, 48);
+  const plottedCountries = countries.filter((country) => countryCenters[country.iso_3166_1.toUpperCase()]);
+  const diameter = Math.min(450, Math.max(270, width - (width < 980 ? 76 : 110)));
+
+  const openCountry = (country: Country) => router.push({ pathname: '/country/[code]', params: { code: country.iso_3166_1.toUpperCase() } });
+  const pickRandom = () => {
+    if (!countries.length) return;
+    const country = countries[Math.floor(Math.random() * countries.length)];
+    setSelected(country);
+  };
+
+  return (
+    <AppShell>
+      <PageHeader eyebrow="Explore the globe" title="Where should we tune in?" description="Pick a place on the live radio directory globe, or search the country list. A country profile brings its stations and available official viewing links together." right={<Pressable onPress={pickRandom} style={{ backgroundColor: colors.yellow, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 12 }}><Text style={{ color: colors.ink, fontWeight: '900' }}>Surprise me</Text></Pressable>} />
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
+        {(['globe', 'list'] as const).map((item) => <Pressable key={item} onPress={() => setMode(item)} accessibilityRole="button" accessibilityState={{ selected: mode === item }} style={{ borderRadius: 13, paddingHorizontal: 15, paddingVertical: 10, borderWidth: 1, borderColor: mode === item ? colors.blue : colors.line, backgroundColor: mode === item ? '#19374A' : colors.panel }}><Text style={{ color: mode === item ? colors.white : colors.muted, fontWeight: '800', fontSize: 12 }}>{item === 'globe' ? '◉  Interactive globe' : '☷  Country list'}</Text></Pressable>)}
+      </View>
+      {loading ? <ActivityIndicator color={colors.blue} style={{ padding: 28 }} /> : null}
+      {error ? <Text style={{ color: colors.coral, marginVertical: 12 }}>{error}</Text> : null}
+      {!loading && !error && mode === 'globe' ? (
+        <View style={{ borderRadius: 24, padding: width < 600 ? 15 : 24, marginBottom: 22, backgroundColor: '#121F2E', borderWidth: 1, borderColor: '#2B4258', alignItems: 'center' }}>
+          <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <View><Text style={{ color: colors.white, fontSize: 16, fontWeight: '900' }}>Live radio by country</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>Showing directory coverage, not TV availability</Text></View>
+            <View style={{ borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#173529', borderWidth: 1, borderColor: '#2A6C53' }}><Text style={{ color: colors.green, fontSize: 10, fontWeight: '900' }}>{plottedCountries.length} locations</Text></View>
+          </View>
+          <Globe countries={plottedCountries} selectedCode={selected?.iso_3166_1} onSelect={setSelected} diameter={diameter} />
+          {selected ? <View style={{ width: '100%', maxWidth: 540, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 17, backgroundColor: '#1A2B3D', borderWidth: 1, borderColor: '#354E67' }}>
+            <Text style={{ fontSize: 30 }}>{flagFor(selected.iso_3166_1)}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: colors.white, fontSize: 14, fontWeight: '900' }}>{selected.name}</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>{selected.stationcount.toLocaleString()} directory stations</Text></View>
+            <Pressable onPress={() => openCountry(selected)} style={{ borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: colors.yellow }}><Text style={{ color: colors.ink, fontSize: 11, fontWeight: '900' }}>Open profile</Text></Pressable>
+          </View> : <Text style={{ color: colors.muted }}>Choose a marked country to open its profile.</Text>}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
+        <View><Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>{mode === 'globe' ? 'Browse all countries' : 'Country directory'}</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}>Search the countries returned by Radio Browser.</Text></View>
+        {selected ? <Pressable onPress={() => toggleCountry(selected)}><Text style={{ color: isCountrySaved(selected.iso_3166_1) ? colors.yellow : colors.blue, fontSize: 12, fontWeight: '900' }}>{isCountrySaved(selected.iso_3166_1) ? '★ Saved' : '☆ Save place'}</Text></Pressable> : null}
+      </View>
+      <TextInput value={query} onChangeText={(value) => { setQuery(value); setShowAll(false); }} placeholder="Search a country or code" placeholderTextColor="#8290A2" accessibilityLabel="Search countries" style={{ height: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel, color: colors.white, paddingHorizontal: 14, marginBottom: 14 }} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 20 }}>
+        {visibleCountries.map((country) => (
+          <View key={country.iso_3166_1} style={{ width: width >= 1200 ? '31%' as never : width >= 700 ? '48%' as never : '100%' as never, minWidth: width >= 1200 ? 220 : undefined, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, backgroundColor: '#172435', borderWidth: 1, borderColor: '#293C51' }}>
+            <Text style={{ fontSize: 23 }}>{flagFor(country.iso_3166_1)}</Text>
+            <Pressable onPress={() => openCountry(country)} onLongPress={() => setSelected(country)} style={{ flex: 1 }} accessibilityLabel={`Open ${country.name} country profile`}>
+              <Text numberOfLines={1} style={{ color: colors.white, fontSize: 13, fontWeight: '900' }}>{country.name}</Text>
+              <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>{country.stationcount.toLocaleString()} directory stations</Text>
+            </Pressable>
+            <Pressable onPress={() => { setSelected(country); if (mode === 'globe') openCountry(country); }} accessibilityLabel={`Open ${country.name} profile`} style={{ paddingHorizontal: 8, paddingVertical: 7 }}><Text style={{ color: colors.blue, fontSize: 11, fontWeight: '900' }}>Open</Text></Pressable>
+            <Pressable onPress={() => toggleCountry(country)} accessibilityLabel={isCountrySaved(country.iso_3166_1) ? 'Remove country favorite' : 'Save country'} style={{ padding: 5 }}><Text style={{ color: isCountrySaved(country.iso_3166_1) ? colors.yellow : colors.muted }}>{isCountrySaved(country.iso_3166_1) ? '★' : '☆'}</Text></Pressable>
+          </View>
+        ))}
+      </View>
+      {!loading && !error && visibleCountries.length === 0 ? <Text style={{ color: colors.muted, marginTop: 16 }}>No matching countries found.</Text> : null}
+      {!showAll && filtered.length > visibleCountries.length ? <Pressable onPress={() => setShowAll(true)} style={{ alignSelf: 'center', marginBottom: 18, paddingHorizontal: 17, paddingVertical: 11, borderRadius: 13, borderWidth: 1, borderColor: colors.line }}><Text style={{ color: colors.blue, fontWeight: '800' }}>Show all {filtered.length} countries</Text></Pressable> : null}
+    </AppShell>
+  );
+}
