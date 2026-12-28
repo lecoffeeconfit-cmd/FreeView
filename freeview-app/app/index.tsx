@@ -14,7 +14,7 @@ const categories = [
   { icon: '▣', title: 'Live TV', note: 'Official streams and broadcaster pages', color: colors.blue, route: '/live-tv' },
   { icon: '▶', title: 'Free movies', note: 'Public-domain titles with clear rights metadata', color: colors.yellow, route: '/movies' },
   { icon: '◖', title: 'Radio worldwide', note: 'Find real stations by place, language, or sound', color: colors.green, route: '/radio' },
-  { icon: '◎', title: 'Explore countries', note: 'Hear and watch what the world is playing', color: colors.coral, route: '/explore' },
+  { icon: '◎', title: 'Explore countries', note: 'Discover global media and check local times', color: colors.coral, route: '/explore' },
 ] as const;
 
 function MovieTile({ movie, saved, onSave }: { movie: FreeMovie; saved: boolean; onSave: () => void }) {

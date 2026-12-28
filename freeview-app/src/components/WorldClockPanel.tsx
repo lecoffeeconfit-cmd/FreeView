@@ -4,23 +4,33 @@ import { WORLD_COUNTRIES, WORLD_TIME_ZONES, type WorldTimeZone } from '../data/w
 import { colors } from '../theme';
 
 type Props = { countryCode?: string; countryName?: string };
+const countryNames = new Map(WORLD_COUNTRIES.map((item) => [item.code, item.name]));
+const zoneFormatters = new Map<string, { time: Intl.DateTimeFormat; date: Intl.DateTimeFormat }>();
 
 function zoneCity(timeZone: string) {
   return timeZone.split('/').slice(-1)[0].replace(/_/g, ' ');
 }
 
 function regionName(code: string) {
-  const country = WORLD_COUNTRIES.find((item) => item.code === code);
-  if (country) return country.name;
+  const country = countryNames.get(code);
+  if (country) return country;
   try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; }
   catch { return code; }
 }
 
 function formatZoneTime(timeZone: string, now: Date) {
   try {
+    let formatter = zoneFormatters.get(timeZone);
+    if (!formatter) {
+      formatter = {
+        time: new Intl.DateTimeFormat(undefined, { timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }),
+        date: new Intl.DateTimeFormat(undefined, { timeZone, weekday: 'short', month: 'short', day: 'numeric' }),
+      };
+      zoneFormatters.set(timeZone, formatter);
+    }
     return {
-      time: new Intl.DateTimeFormat(undefined, { timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(now),
-      date: new Intl.DateTimeFormat(undefined, { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(now),
+      time: formatter.time.format(now),
+      date: formatter.date.format(now),
     };
   } catch { return { time: 'Unavailable', date: timeZone }; }
 }
@@ -32,7 +42,7 @@ function ClockCard({ item, now, countryOverride, width }: { item: WorldTimeZone;
     <View style={{ width: width >= 1040 ? '31%' as never : width >= 650 ? '48%' as never : '100%' as never, minWidth: width >= 1040 ? 210 : undefined, padding: 13, borderRadius: 16, backgroundColor: '#17283A', borderWidth: 1, borderColor: '#2B4258' }}>
       <Text numberOfLines={1} style={{ color: colors.white, fontSize: 13, fontWeight: '900' }}>{place} · {zoneCity(item.timeZone)}</Text>
       <Text style={{ color: colors.yellow, fontSize: 21, fontWeight: '900', marginTop: 7, fontVariant: ['tabular-nums'] }}>{clock.time}</Text>
-      <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>{clock.date} · {item.timeZone}</Text>
+      <Text style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}>{clock.date} · {item.timeZone}</Text>
     </View>
   );
 }
@@ -67,14 +77,14 @@ export function WorldClockPanel({ countryCode, countryName }: Props) {
           <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 4 }}>Check local broadcast times before you tune in.</Text>
         </View>
         <View style={{ paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, backgroundColor: '#193247', borderWidth: 1, borderColor: '#34536D' }}>
-          <Text style={{ color: colors.muted, fontSize: 10, fontWeight: '800' }}>YOUR DEVICE</Text>
+          <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '800' }}>YOUR DEVICE</Text>
           <Text style={{ color: colors.blue, fontSize: 17, fontWeight: '900', marginTop: 2 }}>{localTime}</Text>
         </View>
       </View>
 
       {normalizedCode ? <View style={{ marginTop: 17 }}>
         <Text style={{ color: colors.white, fontSize: 14, fontWeight: '900' }}>{placeName} local time{countryZones.length > 1 ? ' zones' : ''}</Text>
-        <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{countryZones.length ? `${countryZones.length} mapped time ${countryZones.length === 1 ? 'zone' : 'zones'} · daylight saving changes are applied automatically` : 'No mapped time zone is listed for this country or territory.'}</Text>
+        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{countryZones.length ? `${countryZones.length} mapped time ${countryZones.length === 1 ? 'zone' : 'zones'} · daylight saving changes are applied automatically` : 'No mapped time zone is listed for this country or territory.'}</Text>
         {countryZones.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 10 }}>
           {countryZones.slice(0, 4).map((zone) => <ClockCard key={`${normalizedCode}-${zone.timeZone}`} item={zone} now={now} countryOverride={placeName} width={width} />)}
           {countryZones.length > 4 ? <Pressable onPress={() => setQuery(normalizedCode || '')} style={{ minHeight: 54, paddingHorizontal: 13, justifyContent: 'center', borderRadius: 14, borderWidth: 1, borderColor: colors.line }}><Text style={{ color: colors.blue, fontWeight: '900' }}>Show all {countryZones.length} zones</Text></Pressable> : null}
@@ -83,7 +93,7 @@ export function WorldClockPanel({ countryCode, countryName }: Props) {
 
       <View style={{ marginTop: 18 }}>
         <Text style={{ color: colors.white, fontSize: 14, fontWeight: '900' }}>Browse every time zone</Text>
-        <Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{WORLD_TIME_ZONES.length} mapped IANA time-zone entries</Text>
+        <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{WORLD_TIME_ZONES.length} mapped IANA time-zone entries</Text>
         <TextInput value={query} onChangeText={(value) => { setQuery(value); setShowAll(false); }} placeholder="Search country, city, or time zone" placeholderTextColor="#8290A2" accessibilityLabel="Search world time zones" style={{ height: 44, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel, color: colors.white, paddingHorizontal: 13, marginTop: 10 }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 10 }}>
           {visibleZones.map((zone) => <ClockCard key={zone.timeZone} item={zone} now={now} width={width} />)}

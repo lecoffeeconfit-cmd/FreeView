@@ -1,12 +1,13 @@
 # FreeView
 
-FreeView is a browser-first Expo application for finding legally available free entertainment. The initial release focuses on working radio discovery, public-domain movie metadata, and direct links to official television providers.
+FreeView is a browser-first Expo application for finding legally available free entertainment. The current release focuses on worldwide radio discovery, public-domain movie metadata, checked official television destinations, and a country-by-country time-zone explorer.
 
 ## Stack
 
 - Expo SDK 58, Expo Router, TypeScript, React Native Web
 - Expo Audio for radio playback and native background playback support
 - Radio Browser for live station discovery
+- IANA country and time-zone data for the country directory and world clock
 - Internet Archive Advanced Search for movie metadata
 - Optional Supabase Auth and Postgres schema, isolated from other projects
 - Static Expo web export for Cloudflare Pages or another static host
@@ -42,8 +43,10 @@ To bootstrap the first administrator, insert that user's exact Auth UUID into `p
 
 - Radio Browser provides community-submitted directory metadata and stream URLs. Stream uptime, region access, and rights depend on each broadcaster.
 - Movie search requires an Internet Archive `licenseurl` containing a public-domain marker. FreeView links to the item page and does not copy or retransmit the file.
-- Live TV currently includes NASA+ and PBS SoCal official destinations. PBS live access is local to supported broadcast areas. Add further channels only after checking official viewing rights, regional availability, and provider terms.
-- The public TV directory is intentionally small; there is no EPG, direct TV stream embed, or movie playback inside FreeView yet.
+- Explore lists all 249 ISO country and territory codes, including places with no current radio listing. Station results and counts come from Radio Browser and can be incomplete.
+- The world clock lists the IANA time zones bundled with this build and applies daylight-saving rules through the device's `Intl` implementation.
+- The official TV directory currently includes NASA+, PBS SoCal, and Al Jazeera English Live. PBS live access is local to supported broadcast areas; other providers can vary by country.
+- FreeView links to external TV players and station sites. Caption tracks and translated subtitles work only when the broadcaster provides them; FreeView does not currently create live captions or translate third-party streams. There is no EPG or direct TV stream embed.
 - The privacy and terms screens describe the current build and flag the remaining legal review and verified support contact required before public launch.
 
 ## Hosting

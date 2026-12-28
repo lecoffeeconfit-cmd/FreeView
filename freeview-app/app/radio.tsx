@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { AppShell, PageHeader } from '../src/components/AppShell';
+import { CaptionsInfoCard } from '../src/components/CaptionsInfoCard';
 import { StationCard } from '../src/components/StationCard';
 import { colors } from '../src/theme';
 import type { RadioStation } from '../src/types';
@@ -12,10 +13,10 @@ import { useRadioPlayer } from '../src/state/RadioPlayerContext';
 const genres = ['All', 'News', 'Jazz', 'Rock', 'Pop', 'Classical', 'Talk', 'K-pop', 'Electronic'];
 
 export default function RadioPage() {
-  const params = useLocalSearchParams<{ countrycode?: string; q?: string }>();
+  const params = useLocalSearchParams<{ countrycode?: string; q?: string; tag?: string }>();
   const [query, setQuery] = useState(params.q || '');
   const [countryCode, setCountryCode] = useState(params.countrycode || '');
-  const [tag, setTag] = useState('All');
+  const [tag, setTag] = useState(params.tag || 'All');
   const [stations, setStations] = useState<RadioStation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -34,7 +35,11 @@ export default function RadioPage() {
     } finally { setLoading(false); }
   };
 
-  useEffect(() => { load(params.q || '', 'All', params.countrycode || ''); }, [params.q, params.countrycode]);
+  useEffect(() => {
+    const initialTag = genres.includes(params.tag || '') ? params.tag || 'All' : 'All';
+    setTag(initialTag);
+    load(params.q || '', initialTag, params.countrycode || '');
+  }, [params.q, params.countrycode, params.tag]);
 
   const applySearch = () => load();
   return (
@@ -49,6 +54,7 @@ export default function RadioPage() {
         {genres.map((genre) => <Pressable key={genre} onPress={() => { setTag(genre); load(query, genre, countryCode); }} style={{ borderRadius: 18, paddingHorizontal: 13, paddingVertical: 8, borderWidth: 1, borderColor: tag === genre ? colors.blue : colors.line, backgroundColor: tag === genre ? '#1B3C50' : colors.panel }}><Text style={{ color: tag === genre ? colors.white : colors.muted, fontSize: 12, fontWeight: '800' }}>{genre}</Text></Pressable>)}
       </View>
       <View style={{ padding: 13, marginBottom: 18, borderRadius: 15, borderWidth: 1, borderColor: '#2B445A', backgroundColor: '#15283A' }}><Text style={{ color: '#BED2E1', fontSize: 12, lineHeight: 18 }}>Radio Browser is a community directory. Broadcasters and users submit stream links; availability, territory, and playback permissions depend on each station. FreeView opens the stream URL supplied by the directory.</Text></View>
+      <CaptionsInfoCard sourceName="radio stream" />
       {currentStation ? <Text style={{ color: colors.green, fontSize: 12, fontWeight: '800', marginBottom: 10 }}>Now playing: {currentStation.name}</Text> : null}
       {playbackError ? <Text style={{ color: colors.coral, marginBottom: 12 }}>{playbackError}</Text> : null}
       {loading ? <ActivityIndicator color={colors.blue} style={{ padding: 26 }} /> : null}

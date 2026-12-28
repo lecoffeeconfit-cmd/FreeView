@@ -3,6 +3,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import { AppShell, PageHeader } from '../src/components/AppShell';
 import { colors, shadow } from '../src/theme';
 import { tvProviders } from '../src/services/providers';
+import { CaptionsInfoCard } from '../src/components/CaptionsInfoCard';
 
 export default function LiveTvPage() {
   return (
@@ -22,9 +23,10 @@ export default function LiveTvPage() {
           </View>
         ))}
       </View>
+      <CaptionsInfoCard sourceName="official broadcaster" />
       <View style={{ borderRadius: 18, padding: 17, backgroundColor: '#192536', borderWidth: 1, borderColor: colors.line }}>
-        <Text style={{ color: colors.white, fontSize: 15, fontWeight: '900' }}>Why the catalog starts small</Text>
-        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 7 }}>A channel only appears here after its official viewing destination and access terms are checked. Local station feeds can be limited to their broadcast areas; international feeds may vary by country. We do not list unverified IPTV playlists.</Text>
+        <Text style={{ color: colors.white, fontSize: 15, fontWeight: '900' }}>Official links, with access details</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 7 }}>This is a growing, checked directory, not yet a complete catalog for every country. Local station feeds can be limited to their broadcast areas; international feeds may vary by country. We do not list unverified IPTV playlists.</Text>
       </View>
     </AppShell>
   );

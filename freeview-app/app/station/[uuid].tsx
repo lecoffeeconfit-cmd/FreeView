@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppShell, ActionButton, PageHeader } from '../../src/components/AppShell';
+import { CaptionsInfoCard } from '../../src/components/CaptionsInfoCard';
 import { colors } from '../../src/theme';
 import type { RadioStation } from '../../src/types';
 import { stationById } from '../../src/services/radio';
@@ -41,6 +42,7 @@ export default function StationDetailPage() {
       <View style={{ width: 68, height: 68, borderRadius: 22, backgroundColor: '#263D55', alignItems: 'center', justifyContent: 'center', marginBottom: 15 }}><Text style={{ color: colors.blue, fontSize: 30 }}>◖</Text></View>
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 20 }}>{[station.country, station.state, station.language?.split(',')[0]].filter(Boolean).join(' · ') || 'Internet radio station'}</Text>
       <Text style={{ color: colors.white, fontSize: 13, lineHeight: 20, marginTop: 12 }}>Stream information is community-submitted. FreeView does not verify ownership or guarantee that this station is accessible in every location.</Text>
+      <CaptionsInfoCard sourceName={station.name} sourceLanguage={station.language?.split(',')[0]} sourceUrl={station.homepage} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
         {station.codec ? <View style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, backgroundColor: '#203247' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>{station.codec}{station.bitrate ? ` · ${station.bitrate} kbps` : ''}</Text></View> : null}
         {station.tags?.split(',').slice(0, 6).map((tag) => <View key={tag} style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, backgroundColor: '#203247' }}><Text style={{ color: colors.blue, fontSize: 11, fontWeight: '800' }}>{tag.trim()}</Text></View>)}

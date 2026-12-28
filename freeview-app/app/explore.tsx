@@ -9,6 +9,8 @@ import { WORLD_COUNTRIES } from '../src/data/worldCatalog';
 import { radioCountries } from '../src/services/radio';
 import { usePreferences } from '../src/state/PreferencesContext';
 
+const worldCountryByCode = new Map(WORLD_COUNTRIES.map((country) => [country.code, country]));
+
 function flagFor(code: string) {
   if (!/^[A-Z]{2}$/i.test(code)) return '◎';
   return String.fromCodePoint(...code.toUpperCase().split('').map((letter) => 127397 + letter.charCodeAt(0)));
@@ -21,6 +23,7 @@ function Globe({ countries, selectedCode, onSelect, diameter }: {
   diameter: number;
 }) {
   const pulse = useRef(new Animated.Value(0)).current;
+  const rotation = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const animation = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1, duration: 1800, useNativeDriver: true }),
@@ -29,11 +32,16 @@ function Globe({ countries, selectedCode, onSelect, diameter }: {
     animation.start();
     return () => animation.stop();
   }, [pulse]);
+  useEffect(() => {
+    const animation = Animated.loop(Animated.timing(rotation, { toValue: 1, duration: 26000, useNativeDriver: true }));
+    animation.start();
+    return () => animation.stop();
+  }, [rotation]);
 
-  const selectedCenter = WORLD_COUNTRIES.find((item) => item.code === selectedCode?.toUpperCase());
+  const selectedCenter = worldCountryByCode.get(selectedCode?.toUpperCase() || '');
   const centerLongitude = selectedCenter?.longitude ?? 0;
   const markers = countries.flatMap((country) => {
-    const data = WORLD_COUNTRIES.find((item) => item.code === country.iso_3166_1.toUpperCase());
+    const data = worldCountryByCode.get(country.iso_3166_1.toUpperCase());
     if (data?.latitude == null || data.longitude == null) return [];
     const latitude = data.latitude * Math.PI / 180;
     const longitude = (data.longitude - centerLongitude) * Math.PI / 180;
@@ -52,6 +60,7 @@ function Globe({ countries, selectedCode, onSelect, diameter }: {
         {['23%', '42%', '58%', '77%'].map((top) => <View key={top} style={{ position: 'absolute', left: '-5%', top, width: '110%', height: '16%', borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#69B7D0', borderRadius: diameter, opacity: 0.23 }} />)}
         <View style={{ position: 'absolute', left: '25%', top: '-2%', width: '50%', height: '104%', borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#69B7D0', borderRadius: diameter, opacity: 0.22 }} />
         <View style={{ position: 'absolute', left: '8%', top: '-2%', width: '84%', height: '104%', borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#69B7D0', borderRadius: diameter, opacity: 0.17 }} />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', left: '22%', top: '-2%', width: '56%', height: '104%', borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#82E5FF', borderRadius: diameter, opacity: 0.23, transform: [{ rotate: rotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }} />
         {/* Soft, simplified land shapes make the globe recognizable without fake channel markers. */}
         <View style={{ position: 'absolute', left: '13%', top: '23%', width: '27%', height: '19%', borderRadius: 44, backgroundColor: '#3A897E', transform: [{ rotate: '-25deg' }], opacity: 0.72 }} />
         <View style={{ position: 'absolute', left: '36%', top: '43%', width: '12%', height: '29%', borderRadius: 30, backgroundColor: '#438B78', transform: [{ rotate: '13deg' }], opacity: 0.72 }} />
@@ -91,7 +100,7 @@ export default function ExplorePage() {
 
   const filtered = useMemo(() => countries.filter((country) => country.name.toLowerCase().includes(query.toLowerCase()) || country.iso_3166_1.toLowerCase().includes(query.toLowerCase())), [countries, query]);
   const visibleCountries = showAll ? filtered : filtered.slice(0, 48);
-  const plottedCountries = countries.filter((country) => WORLD_COUNTRIES.some((item) => item.code === country.iso_3166_1.toUpperCase() && item.latitude != null));
+  const plottedCountries = countries.filter((country) => worldCountryByCode.get(country.iso_3166_1.toUpperCase())?.latitude != null);
   const diameter = Math.min(450, Math.max(270, width - (width < 980 ? 76 : 110)));
 
   const openCountry = (country: Country) => router.push({ pathname: '/country/[code]', params: { code: country.iso_3166_1.toUpperCase() } });

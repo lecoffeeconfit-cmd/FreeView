@@ -12,10 +12,10 @@ export function CaptionsInfoCard({ sourceName, sourceLanguage, sourceUrl }: { so
           <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>{sourceLanguage ? `Listed station language: ${sourceLanguage}` : sourceName}</Text>
         </View>
       </View>
-      <Text style={{ color: '#CBD6E2', fontSize: 13, lineHeight: 19, marginTop: 12 }}>
-        Turn on captions or translated subtitles in the broadcaster’s player when it offers them. This directory entry does not include a caption track, so FreeView cannot generate or translate live speech from this outside stream.
+      <Text style={{ color: '#CBD6E2', fontSize: 14, lineHeight: 21, marginTop: 12 }}>
+        Turn on captions or translated subtitles in the broadcaster’s player when it offers them. FreeView receives a station or provider link, not its caption track, so it cannot generate or translate live speech from this outside stream.
       </Text>
-      {sourceUrl ? <Pressable onPress={() => Linking.openURL(sourceUrl)} style={{ alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 12, backgroundColor: '#233B50' }}><Text style={{ color: colors.blue, fontSize: 12, fontWeight: '900' }}>Open {sourceName} player</Text></Pressable> : null}
+      {sourceUrl ? <Pressable onPress={() => Linking.openURL(sourceUrl)} style={{ alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 12, backgroundColor: '#233B50' }}><Text style={{ color: colors.blue, fontSize: 12, fontWeight: '900' }}>Open station site</Text></Pressable> : null}
     </View>
   );
 }

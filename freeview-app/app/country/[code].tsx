@@ -52,7 +52,7 @@ export default function CountryProfilePage() {
 
   const languages = useMemo(() => Array.from(new Set(stations.flatMap((station) => (station.language || '').split(',').map((item) => item.trim()).filter(Boolean)))).slice(0, 8), [stations]);
   const genres = useMemo(() => Array.from(new Set(stations.flatMap((station) => (station.tags || '').split(',').map((item) => item.trim()).filter(Boolean)))).slice(0, 12), [stations]);
-  const officialTv = tvProviders.filter((provider) => provider.countryCodes.includes(code));
+  const officialTv = tvProviders.filter((provider) => provider.global || provider.countryCodes.includes(code));
 
   return <AppShell>
     <PageHeader eyebrow="Country profile" title={`${country ? `${flagFor(country.iso_3166_1)}  ${country.name}` : code || 'Country'}`} description="A country page built from current directory data. Station counts and languages reflect the results available from the linked catalog." right={country ? <Pressable onPress={() => toggleCountry(country)} style={{ paddingHorizontal: 13, paddingVertical: 10, borderRadius: 13, borderWidth: 1, borderColor: isCountrySaved(code) ? colors.yellow : colors.line, backgroundColor: '#172435' }}><Text style={{ color: isCountrySaved(code) ? colors.yellow : colors.white, fontWeight: '900' }}>{isCountrySaved(code) ? '★ Saved' : '☆ Save country'}</Text></Pressable> : undefined} />
@@ -63,6 +63,10 @@ export default function CountryProfilePage() {
         <View style={{ minWidth: 165, flex: 1, padding: 16, borderRadius: 17, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>Directory station count</Text><Text style={{ color: colors.white, fontSize: 25, fontWeight: '900', marginTop: 4 }}>{country.stationcount.toLocaleString()}</Text></View>
         <View style={{ minWidth: 165, flex: 1, padding: 16, borderRadius: 17, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>Current radio results</Text><Text style={{ color: colors.white, fontSize: 25, fontWeight: '900', marginTop: 4 }}>{stations.length}</Text></View>
         <View style={{ minWidth: 165, flex: 1, padding: 16, borderRadius: 17, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>Official TV destinations</Text><Text style={{ color: colors.white, fontSize: 25, fontWeight: '900', marginTop: 4 }}>{officialTv.length}</Text></View>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 22 }}>
+        <ActionButton label={`Listen to ${country.name} news radio`} onPress={() => router.push({ pathname: '/radio', params: { countrycode: code, tag: 'News' } })} />
+        <ActionButton label="World clock" secondary onPress={() => router.push('/explore')} />
       </View>
 
       <View style={{ borderRadius: 20, padding: 18, marginBottom: 20, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}>
