@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Link } from 'expo-router';
 import { AppShell, PageHeader } from '../src/components/AppShell';
+import {usePreferences} from '../src/state/PreferencesContext';
 import { colors } from '../src/theme';
 import { createEmailAccount, deleteCurrentAccount, hasAuthConfiguration, signInWithEmail, signInWithProvider, signOut, supabase } from '../src/services/supabase';
 
@@ -11,6 +12,7 @@ function notify(message: string) {
 }
 
 export default function SettingsPage() {
+  const {stations,movies,countries,tv,mergeFavorites,ready,clearHistory}=usePreferences();
   const configured = hasAuthConfiguration();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,6 +34,24 @@ export default function SettingsPage() {
     finally { setBusy(false); }
   };
 
+  const backup=()=>run(async()=>{
+    if(!supabase||!ready)return;
+    const {data:{user},error:authError}=await supabase.auth.getUser();
+    if(authError||!user)throw new Error('Sign in to back up favorites.');
+    const {error}=await supabase.from('user_libraries').upsert({user_id:user.id,library:{stations,movies,countries,tv},updated_at:new Date().toISOString()});
+    if(error)throw new Error('Backup unavailable. Verify the FreeView database migration.');
+    notify('Favorites backed up. Listening history stays on this device.');
+  });
+  const restore=()=>run(async()=>{
+    if(!supabase||!ready)return;
+    const {data,error}=await supabase.from('user_libraries').select('library').maybeSingle();
+    if(error)throw new Error('Restore unavailable. Verify the FreeView database migration.');
+    if(!data){notify('No backup yet.');return;}
+    const b=data.library;
+    if(!b||!Array.isArray(b.stations)||!Array.isArray(b.movies)||!Array.isArray(b.countries)||!Array.isArray(b.tv))throw new Error('Invalid backup.');
+    mergeFavorites({stations:b.stations.filter((v:any)=>typeof v?.stationuuid==='string'&&typeof v?.name==='string'&&typeof v?.url==='string'),movies:b.movies.filter((v:any)=>typeof v?.identifier==='string'&&typeof v?.title==='string'),countries:b.countries.filter((v:any)=>typeof v==='string'&&/^[A-Z]{2}$/.test(v)),tv:b.tv.filter((v:any)=>typeof v==='string')});
+    notify('Backed-up favorites merged with this device.');
+  });
   const requestAccountDeletion = () => {
     const remove = () => run(async () => {
       await deleteCurrentAccount();
@@ -56,6 +76,8 @@ export default function SettingsPage() {
         <Text style={{ color: colors.white, fontSize: 19, fontWeight: '900' }}>Optional account sync</Text>
         {accountEmail ? <>
           <Text style={{ color: colors.muted, marginTop: 8 }}>Signed in as {accountEmail}</Text>
+          <Text style={{color:colors.muted,marginTop:8}}>Back up saved stations, movies, TV providers and countries to this account. Backup replaces the previous snapshot; restore merges favorites into this device. History remains local.</Text>
+          <View style={{flexDirection:'row',flexWrap:'wrap',gap:9,marginTop:12}}><Pressable disabled={busy||!ready} onPress={()=>{if(Platform.OS==='web'){if(window.confirm('Replace your cloud favorites backup with favorites from this device?'))backup()}else Alert.alert('Replace backup?','Upload favorites from this device?',[{text:'Cancel',style:'cancel'},{text:'Back up',onPress:backup}])}} style={{backgroundColor:colors.yellow,padding:12,borderRadius:12}}><Text style={{color:colors.ink,fontWeight:'900'}}>Back up favorites</Text></Pressable><Pressable disabled={busy||!ready} onPress={restore} style={{backgroundColor:colors.panelRaised,padding:12,borderRadius:12}}><Text style={{color:colors.white,fontWeight:'900'}}>Restore favorites</Text></Pressable></View>
           <Pressable onPress={() => run(async () => { await signOut(); setAccountEmail(null); })} style={{ marginTop: 16, alignSelf: 'flex-start', borderRadius: 12, backgroundColor: '#26384C', paddingHorizontal: 16, paddingVertical: 11 }}><Text style={{ color: colors.white, fontWeight: '900' }}>Sign out</Text></Pressable>
           <Pressable onPress={requestAccountDeletion} style={{ marginTop: 10, alignSelf: 'flex-start', borderRadius: 12, borderWidth: 1, borderColor: '#8A4B52', paddingHorizontal: 16, paddingVertical: 10 }}><Text style={{ color: '#FFAAA6', fontWeight: '900' }}>Delete account</Text></Pressable>
         </> : configured ? <>
@@ -73,7 +95,8 @@ export default function SettingsPage() {
       <View style={{ maxWidth: 760, padding: 20, borderRadius: 22, backgroundColor: '#172435', borderWidth: 1, borderColor: '#2B3E53', marginBottom: 16 }}>
         <Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>Privacy and content</Text>
         <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 7 }}>FreeView stores guest favorites on this device. Radio and movie searches are sent to the selected public catalog. Playback happens at the broadcaster or station URL.</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 14 }}><Link href="/privacy" asChild><Pressable><Text style={{ color: colors.blue, fontWeight: '800' }}>Privacy Policy</Text></Pressable></Link><Link href="/terms" asChild><Pressable><Text style={{ color: colors.blue, fontWeight: '800' }}>Terms of Service</Text></Pressable></Link></View>
+        <Pressable onPress={()=>{clearHistory();notify('Listening history cleared.')}} style={{marginTop:12}}><Text style={{color:colors.blue,fontWeight:'800'}}>Clear listening history</Text></Pressable>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 14 }}><Link href="/privacy" asChild><Pressable><Text style={{ color: colors.blue, fontWeight: '800' }}>Privacy Policy</Text></Pressable></Link><Link href="/terms" asChild><Pressable><Text style={{ color: colors.blue, fontWeight: '800' }}>Terms of Service</Text></Pressable></Link><Link href="/support" asChild><Pressable><Text style={{color:colors.blue,fontWeight:"800"}}>Support & report a source</Text></Pressable></Link></View>
       </View>
       <View style={{ maxWidth: 760, padding: 20, borderRadius: 22, backgroundColor: '#172435', borderWidth: 1, borderColor: '#2B3E53', marginBottom: 20 }}>
         <Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>About this first release</Text>

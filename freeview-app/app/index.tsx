@@ -5,7 +5,8 @@ import { AppShell, PageHeader } from '../src/components/AppShell';
 import { StationCard } from '../src/components/StationCard';
 import { colors, shadow } from '../src/theme';
 import type { FreeMovie, RadioStation } from '../src/types';
-import { popularStations } from '../src/services/radio';
+import { RadioBandPicker } from '../src/components/RadioBandPicker';
+import { popularStations,officialRadioMatches } from '../src/services/radio';
 import { searchPublicDomainMovies, movieArtworkUrl, moviePageUrl } from '../src/services/movies';
 import { usePreferences } from '../src/state/PreferencesContext';
 import { useRadioPlayer } from '../src/state/RadioPlayerContext';
@@ -13,8 +14,11 @@ import { useRadioPlayer } from '../src/state/RadioPlayerContext';
 const categories = [
   { icon: '▣', title: 'Live TV', note: 'Official streams and broadcaster pages', color: colors.blue, route: '/live-tv' },
   { icon: '▶', title: 'Free movies', note: 'Public-domain titles with clear rights metadata', color: colors.yellow, route: '/movies' },
-  { icon: '◖', title: 'Radio worldwide', note: 'Find real stations by place, language, or sound', color: colors.green, route: '/radio' },
+  { icon: '◖', title: 'Radio worldwide', note: 'AM, FM, internet, satellite and local stations', color: colors.green, route: '/radio' },
   { icon: '◎', title: 'Explore countries', note: 'Discover global media and check local times', color: colors.coral, route: '/explore' },
+  { icon: '▣', title: 'Live news', note: 'Official news broadcasters', color: colors.blue, route: '/live-tv?category=News' },
+  { icon: 'CC', title: 'Live captions', note: 'Browser-based speech captions and translation', color: colors.green, route: '/captions' },
+  { icon: '♡', title: 'My library', note: 'Your saved stations, TV, movies and places', color: colors.yellow, route: '/library' },
 ] as const;
 
 function MovieTile({ movie, saved, onSave }: { movie: FreeMovie; saved: boolean; onSave: () => void }) {
@@ -39,10 +43,11 @@ function MovieTile({ movie, saved, onSave }: { movie: FreeMovie; saved: boolean;
 export default function HomePage() {
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const { toggleStation, toggleMovie, isStationSaved, isMovieSaved } = usePreferences();
+  const { toggleStation, toggleMovie, isStationSaved, isMovieSaved, recentlyPlayed, stations:savedStations } = usePreferences();
   const { playStation } = useRadioPlayer();
   const [search, setSearch] = useState('');
   const [stations, setStations] = useState<RadioStation[]>([]);
+  const official=officialRadioMatches({}).slice(0,4);
   const [movies, setMovies] = useState<FreeMovie[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -84,7 +89,7 @@ export default function HomePage() {
         </View>
       </View>
 
-      <PageHeader eyebrow="Pick your mood" title="Your world, one tap away" description="Four easy ways to find something worth watching or hearing." />
+      <PageHeader eyebrow="Pick your mood" title="Your world, one tap away" description="Choose how you want to discover entertainment." />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 32 }}>
         {categories.map((category, index) => (
           <Pressable key={category.title} onPress={() => router.push(category.route as never)} style={({ pressed }) => ({ width: cardWidth as never, minHeight: 128, borderRadius: 20, padding: 17, backgroundColor: index % 2 ? '#182638' : '#172537', borderWidth: 1, borderColor: '#293C52', transform: [{ scale: pressed ? 0.985 : 1 }], ...shadow })}>
@@ -95,10 +100,18 @@ export default function HomePage() {
         ))}
       </View>
 
+      <View style={{padding:18,borderRadius:20,backgroundColor:'#122639',borderWidth:1,borderColor:'#31516B',marginBottom:24}}>
+        <Text style={{color:colors.white,fontSize:20,fontWeight:'900',marginBottom:5}}>Your radio dial</Text>
+        <Text style={{color:colors.muted,fontSize:13,marginBottom:12}}>Find broadcasts by type, then select a country or area.</Text>
+        <RadioBandPicker value="all" compact onChange={band=>router.push({pathname:'/radio',params:{band}})}/>
+      </View>
+      {recentlyPlayed.length?<><Text style={{color:colors.white,fontSize:22,fontWeight:'900',marginBottom:12}}>Recently played</Text><View style={{gap:8,marginBottom:22}}>{recentlyPlayed.slice(0,3).map(station=><StationCard key={station.stationuuid} station={station} onPlay={()=>playStation(station)} saved={isStationSaved(station.stationuuid)} onSave={()=>toggleStation(station)}/>)}</View></>:null}
+      {savedStations.length?<><Text style={{color:colors.white,fontSize:22,fontWeight:'900',marginBottom:12}}>Your favorite stations</Text><View style={{gap:8,marginBottom:22}}>{savedStations.slice(0,3).map(station=><StationCard key={station.stationuuid} station={station} onPlay={()=>playStation(station)} saved onSave={()=>toggleStation(station)}/>)}</View></>:null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
         <View><Text style={{ color: colors.white, fontSize: 22, fontWeight: '900' }}>Popular radio</Text><Text style={{ color: colors.muted, fontSize: 13, marginTop: 3 }}>Real stations from the Radio Browser directory</Text></View>
         <Link href="/radio" asChild><Pressable><Text style={{ color: colors.blue, fontWeight: '900' }}>Browse all</Text></Pressable></Link>
       </View>
+      <View style={{gap:8,marginBottom:18}}>{official.map(station=><StationCard key={station.stationuuid} station={station} onPlay={()=>playStation(station)} saved={isStationSaved(station.stationuuid)} onSave={()=>toggleStation(station)}/>)}</View>
       {loading ? <ActivityIndicator color={colors.blue} style={{ padding: 20 }} /> : null}
       {loadError && !stations.length ? <Text style={{ color: colors.muted, marginVertical: 12 }}>The live directory could not be reached. Try again in a moment.</Text> : null}
       <View style={{ gap: 10, marginBottom: 34 }}>{stations.map((station) => <StationCard key={station.stationuuid} station={station} onPlay={() => playStation(station)} saved={isStationSaved(station.stationuuid)} onSave={() => toggleStation(station)} />)}</View>

@@ -5,7 +5,7 @@ import { colors } from '../src/theme';
 import { supabase } from '../src/services/supabase';
 
 type AdminState = 'loading' | 'unconfigured' | 'signed-out' | 'denied' | 'ready' | 'error';
-type ReportRow = { id: string; station_uuid: string; reason: string; details: string | null; created_at: string };
+type ReportRow = { id: string; station_uuid: string; category: string; details: string | null; created_at: string };
 
 export default function AdminPage() {
   const [state, setState] = useState<AdminState>('loading');
@@ -25,7 +25,7 @@ export default function AdminPage() {
       supabase.from('profiles').select('id', { count: 'exact', head: true }),
       supabase.from('station_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
       supabase.from('station_submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      supabase.from('station_reports').select('id,station_uuid,reason,details,created_at').eq('status', 'open').order('created_at', { ascending: false }).limit(8),
+      supabase.from('station_reports').select('id,station_uuid,category,details,created_at').eq('status', 'open').order('created_at', { ascending: false }).limit(8),
     ]);
     if (users.error || reports.error || submissions.error || recentReports.error) { setState('error'); return; }
     setCounts({ users: users.count ?? 0, openReports: reports.count ?? 0, submissions: submissions.count ?? 0 });
@@ -36,7 +36,7 @@ export default function AdminPage() {
   useEffect(() => { load(); }, []);
   const closeReport = async (id: string) => {
     if (!supabase) return;
-    const { error } = await supabase.from('station_reports').update({ status: 'reviewed' }).eq('id', id);
+    const { error } = await supabase.from('station_reports').update({ status: 'reviewed', reviewed_at: new Date().toISOString() }).eq('id', id);
     if (error) { setState('error'); return; }
     await load();
   };
@@ -51,7 +51,7 @@ export default function AdminPage() {
     {state === 'ready' ? <>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 11, marginBottom: 25 }}>{[{ label: 'Registered accounts', value: counts.users }, { label: 'Open stream reports', value: counts.openReports }, { label: 'Pending submissions', value: counts.submissions }].map((metric) => <View key={metric.label} style={{ minWidth: 180, padding: 17, borderRadius: 17, backgroundColor: '#182638', borderWidth: 1, borderColor: '#2B3E53' }}><Text style={{ color: colors.muted, fontSize: 12, fontWeight: '800' }}>{metric.label}</Text><Text style={{ color: colors.white, fontSize: 28, fontWeight: '900', marginTop: 5 }}>{metric.value}</Text></View>)}</View>
       <Text style={{ color: colors.white, fontSize: 19, fontWeight: '900', marginBottom: 10 }}>Recent stream reports</Text>
-      {reportsList.map((report) => <View key={report.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 14, marginBottom: 8, borderRadius: 14, backgroundColor: '#182638', borderWidth: 1, borderColor: '#2B3E53' }}><View style={{ flex: 1 }}><Text style={{ color: colors.white, fontSize: 13, fontWeight: '900' }}>{report.reason.replace('_', ' ')} · {report.station_uuid.slice(0, 8)}</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{report.details || 'No extra details'}</Text></View><Pressable onPress={() => closeReport(report.id)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#27394D' }}><Text style={{ color: colors.white, fontWeight: '800', fontSize: 12 }}>Mark reviewed</Text></Pressable></View>)}
+      {reportsList.map((report) => <View key={report.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: 14, marginBottom: 8, borderRadius: 14, backgroundColor: '#182638', borderWidth: 1, borderColor: '#2B3E53' }}><View style={{ flex: 1 }}><Text style={{ color: colors.white, fontSize: 13, fontWeight: '900' }}>{report.category.replace('_', ' ')} · {report.station_uuid.slice(0, 8)}</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{report.details || 'No extra details'}</Text></View><Pressable onPress={() => closeReport(report.id)} style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#27394D' }}><Text style={{ color: colors.white, fontWeight: '800', fontSize: 12 }}>Mark reviewed</Text></Pressable></View>)}
       <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 10 }}>Playback totals, retention charts, and provider uptime are not collected in this first release. Avoid adding tracking until its purpose and retention period are documented.</Text>
     </> : null}
   </AppShell>;

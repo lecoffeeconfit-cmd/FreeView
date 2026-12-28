@@ -72,3 +72,17 @@ export const tvProviders: TvProvider[] = [
   },
 ];
 
+
+// Official source websites; access conditions and schedules remain controlled by each broadcaster.
+tvProviders.push(
+  {name:'ABC News Australia',region:'Australia · news',countryCodes:['AU'],global:true,description:'Live Australian news from ABC iview. Other ABC channels may be limited to Australia.',href:'https://iview.abc.net.au/show/abc-news-24',badge:'NEWS · OFFICIAL',accent:'#65C9F2'},
+  {name:'TV Brasil',region:'Brazil · Portuguese public television',countryCodes:['BR'],description:'Public broadcasting and news; only rights-cleared programming is available on the web feed.',href:'https://tvbrasil.ebc.com.br/webtv/',badge:'PUBLIC TV · OFFICIAL',accent:'#62D8A6'},
+  {name:'Arirang TV',region:'South Korea · English and Korean culture',countryCodes:['KR'],global:true,description:'Korean culture, news and international programming. The broadcaster also publishes a live schedule.',href:'https://www.arirang.com/live',badge:'NEWS · CULTURE',accent:'#D6A7FF'},
+  {name:'RTVE Play',region:'Spain · Spanish television',countryCodes:['ES'],description:'Public television, news, entertainment and live channel listings. Geographic and account restrictions may apply.',href:'https://www.rtve.es/play/videos/directo/canales-lineales/',badge:'PUBLIC TV · NEWS',accent:'#FFA86C'},
+  {name:'CNA',region:'Singapore · English news',countryCodes:['SG'],global:true,description:'Live news, current affairs and documentaries from Asia, with an official programme schedule.',href:'https://www.channelnewsasia.com/watch',badge:'NEWS · OFFICIAL',accent:'#FF8C82'},
+  {name:'Canal Once',region:'Mexico · Spanish public television',countryCodes:['MX'],description:'Public educational and cultural programming; see the broadcaster for schedules and availability.',href:'https://www.canalonce.mx/en-vivo',badge:'PUBLIC TV · CULTURE',accent:'#FFD65A'},
+  {name:'eNCA',region:'South Africa · English news',countryCodes:['ZA'],description:'Official news and live reporting destination. Online stream access may vary.',href:'https://www.enca.com/about-enca',badge:'NEWS · OFFICIAL',accent:'#65A7FF'},
+  {name:'TRT World',region:'Türkiye · English international news',countryCodes:['TR'],global:true,description:'International news, documentaries and the broadcaster’s TV schedule.',href:'https://www.trtworld.com/video/tv',badge:'NEWS · OFFICIAL',accent:'#69D2E7'},
+  {name:'Pluto TV',region:'United States · regional services vary',countryCodes:['US'],description:'Free ad-supported live television, movie channels and entertainment. Catalog and availability vary by location.',href:'https://pluto.tv/us/watch/live-tv/',badge:'FREE WITH ADS · MOVIES',accent:'#FFD65A'},
+  {name:'Tubi',region:'United States · regional services vary',countryCodes:['US'],description:'Ad-supported movies, shows and TV on its official service. Catalog and location restrictions apply.',href:'https://tubitv.com/welcome',badge:'FREE WITH ADS · MOVIES',accent:'#FFAA68'},
+);

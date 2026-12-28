@@ -63,9 +63,9 @@ export function WorldClockPanel({ countryCode, countryName }: Props) {
   const filteredZones = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return WORLD_TIME_ZONES;
-    return WORLD_TIME_ZONES.filter((zone) => zone.timeZone.toLowerCase().includes(term) || zoneCity(zone.timeZone).toLowerCase().includes(term) || zone.countryCodes.some((code) => regionName(code).toLowerCase().includes(term) || code.toLowerCase().includes(term)));
+    return WORLD_TIME_ZONES.filter((zone) => term.length===2 && WORLD_COUNTRIES.some(c=>c.code.toLowerCase()===term) ? zone.countryCodes.some(code=>code.toLowerCase()===term) : zone.timeZone.toLowerCase().includes(term) || zoneCity(zone.timeZone).toLowerCase().includes(term) || zone.countryCodes.some((code) => regionName(code).toLowerCase().includes(term) || code.toLowerCase().includes(term)));
   }, [query]);
-  const visibleZones = showAll || query.trim() ? filteredZones : filteredZones.slice(0, 6);
+  const visibleZones = filteredZones.slice(0, showAll ? filteredZones.length : query.trim() ? 24 : 6);
   const localTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(now);
   const placeName = countryName || (normalizedCode ? regionName(normalizedCode) : 'your selected place');
 
@@ -98,7 +98,7 @@ export function WorldClockPanel({ countryCode, countryName }: Props) {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 10 }}>
           {visibleZones.map((zone) => <ClockCard key={zone.timeZone} item={zone} now={now} width={width} />)}
         </View>
-        {!query.trim() && filteredZones.length > visibleZones.length ? <Pressable onPress={() => setShowAll(true)} style={{ alignSelf: 'center', marginTop: 13, paddingHorizontal: 15, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.line }}><Text style={{ color: colors.blue, fontWeight: '800' }}>Show all {filteredZones.length} time zones</Text></Pressable> : null}
+        {filteredZones.length > visibleZones.length ? <Pressable onPress={() => setShowAll(true)} style={{ alignSelf: 'center', marginTop: 13, paddingHorizontal: 15, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: colors.line }}><Text style={{ color: colors.blue, fontWeight: '800' }}>Show all {filteredZones.length} time zones</Text></Pressable> : null}
         {query.trim() && visibleZones.length === 0 ? <Text style={{ color: colors.muted, marginTop: 12 }}>No matching time zones found.</Text> : null}
       </View>
     </View>

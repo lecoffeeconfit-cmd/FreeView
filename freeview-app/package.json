@@ -6,8 +6,9 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
-    "export:web": "expo export --platform web",
-    "typecheck": "tsc --noEmit"
+    "export:web": "expo export --platform web && node scripts/prepare-web.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:smoke": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",

@@ -53,7 +53,7 @@ function NavLink({ href, label, icon, compact = false }: { href: string; label: 
 }
 
 function MiniPlayer() {
-  const { currentStation, playing, loading, togglePlayback, stop } = useRadioPlayer();
+  const { currentStation, playing, loading, error, togglePlayback, stop } = useRadioPlayer();
   const router = useRouter();
   if (!currentStation) return null;
   return (
@@ -63,8 +63,9 @@ function MiniPlayer() {
       </View>
       <Pressable onPress={() => router.push('/radio')} style={{ flex: 1 }}>
         <Text numberOfLines={1} style={{ color: colors.white, fontSize: 13, fontWeight: '800' }}>{currentStation.name}</Text>
-        <Text numberOfLines={1} style={{ color: colors.muted, fontSize: 11 }}>{currentStation.country || 'Live radio'}</Text>
+        <Text numberOfLines={1} style={{ color: colors.muted, fontSize: 11 }}>{error || (loading ? 'Connecting…' : playing ? 'Playing · ' : 'Paused · ') + (currentStation.country || 'Live radio')}</Text>
       </Pressable>
+      <Pressable onPress={()=>router.push('/captions')} accessibilityLabel="Live captions" style={{padding:8,borderRadius:9,backgroundColor:colors.panel}}><Text style={{color:colors.blue,fontWeight:'900'}}>CC</Text></Pressable>
       <Pressable onPress={togglePlayback} accessibilityLabel={playing ? 'Pause radio' : 'Resume radio'} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.yellow, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: colors.ink, fontWeight: '900' }}>{loading ? '…' : playing ? 'Ⅱ' : '▶'}</Text>
       </Pressable>
@@ -90,6 +91,7 @@ export function AppShell({ children }: React.PropsWithChildren) {
   const { width } = useWindowDimensions();
   const wide = width >= 980;
   const router = useRouter();
+  const pathname=usePathname();
   const [search, setSearch] = React.useState('');
   const submit = () => { if (search.trim()) router.push({ pathname: '/search', params: { q: search.trim() } }); };
 
@@ -100,6 +102,7 @@ export function AppShell({ children }: React.PropsWithChildren) {
           <View style={{ marginBottom: 36, paddingHorizontal: 8 }}><BrandMark /></View>
           <Text style={{ color: '#718198', fontSize: 10, fontWeight: '900', letterSpacing: 1.5, marginHorizontal: 12, marginBottom: 10 }}>DISCOVER</Text>
           <View style={{ gap: 5 }}>{navigation.map((item) => <NavLink key={item.href} {...item} />)}</View>
+          <NavLink href="/captions" label="Live captions" icon="CC" />
           <View style={{ flex: 1 }} />
           <Link href="/settings" asChild><Pressable style={{ padding: 13, marginBottom: 18, borderRadius: 14, backgroundColor: '#172434' }}><Text style={{ color: colors.muted, fontWeight: '700' }}>⚙  Settings</Text></Pressable></Link>
         </View>
@@ -117,6 +120,7 @@ export function AppShell({ children }: React.PropsWithChildren) {
           </View>
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: wide ? 34 : 18, paddingTop: 28, paddingBottom: 18, maxWidth: 1450, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+          {pathname!=='/'?<Pressable accessibilityLabel="Go back" onPress={()=>router.canGoBack()?router.back():router.replace('/')} style={{alignSelf:'flex-start',paddingVertical:8,paddingRight:16,marginBottom:12}}><Text style={{color:colors.blue,fontSize:14,fontWeight:'800'}}>‹ Back</Text></Pressable>:null}
           {children}
         </ScrollView>
         <MiniPlayer />

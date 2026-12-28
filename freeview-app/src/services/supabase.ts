@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
-import { AppState, Linking, Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
+import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import 'react-native-url-polyfill/auto';
 
@@ -14,6 +15,7 @@ export const supabase = url && publicKey
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        flowType:'pkce',
       },
     })
   : null;
@@ -38,7 +40,7 @@ export async function signInWithEmail(email: string, password: string) {
 
 export async function createEmailAccount(email: string, password: string) {
   if (!supabase) throw new Error('Account sync is not configured yet.');
-  const redirectTo = Linking.createURL('auth/callback');
+  const redirectTo = Platform.OS==='web' ? `${window.location.origin}/auth/callback` : Linking.createURL('auth/callback');
   const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
   if (error) throw error;
 }
@@ -60,7 +62,9 @@ export async function signInWithProvider(provider: 'google' | 'apple') {
   }
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
   if (result.type === 'success' && result.url) {
-    const { error: sessionError } = await supabase.auth.exchangeCodeForSession(result.url);
+    const code=Linking.parse(result.url).queryParams?.code;
+    if(typeof code!=='string')throw new Error('No authorization code returned.');
+    const { error: sessionError } = await supabase.auth.exchangeCodeForSession(code);
     if (sessionError) throw sessionError;
   }
 }

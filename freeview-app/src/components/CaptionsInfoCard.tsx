@@ -1,8 +1,11 @@
 import React from 'react';
+import {useRouter} from 'expo-router';
 import { Linking, Pressable, Text, View } from 'react-native';
+import {isHttpUrl} from '../services/urls';
 import { colors } from '../theme';
 
 export function CaptionsInfoCard({ sourceName, sourceLanguage, sourceUrl }: { sourceName: string; sourceLanguage?: string; sourceUrl?: string }) {
+  const router=useRouter();
   return (
     <View style={{ borderRadius: 18, padding: 16, marginTop: 16, backgroundColor: '#182839', borderWidth: 1, borderColor: '#36536A' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -13,9 +16,10 @@ export function CaptionsInfoCard({ sourceName, sourceLanguage, sourceUrl }: { so
         </View>
       </View>
       <Text style={{ color: '#CBD6E2', fontSize: 14, lineHeight: 21, marginTop: 12 }}>
-        Turn on captions or translated subtitles in the broadcaster’s player when it offers them. FreeView receives a station or provider link, not its caption track, so it cannot generate or translate live speech from this outside stream.
+        Turn on the broadcaster's subtitles when available, or open FreeView’s live caption studio to caption spoken tab audio on a supported desktop browser.
       </Text>
-      {sourceUrl ? <Pressable onPress={() => Linking.openURL(sourceUrl)} style={{ alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 12, backgroundColor: '#233B50' }}><Text style={{ color: colors.blue, fontSize: 12, fontWeight: '900' }}>Open station site</Text></Pressable> : null}
+      <Pressable onPress={()=>router.push('/captions')} style={{alignSelf:'flex-start',marginTop:12,paddingHorizontal:15,paddingVertical:11,borderRadius:12,backgroundColor:colors.yellow}}><Text style={{color:colors.ink,fontSize:13,fontWeight:'900'}}>Open live captions</Text></Pressable>
+      {isHttpUrl(sourceUrl) ? <Pressable onPress={() => Linking.openURL(sourceUrl)} style={{ alignSelf: 'flex-start', marginTop: 12, paddingHorizontal: 13, paddingVertical: 9, borderRadius: 12, backgroundColor: '#233B50' }}><Text style={{ color: colors.blue, fontSize: 12, fontWeight: '900' }}>Open station site</Text></Pressable> : null}
     </View>
   );
 }

@@ -3,10 +3,13 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import type { Country, FreeMovie, LibraryState, RadioStation } from '../types';
 
 const STORAGE_KEY = 'freeview.library.v1';
-const emptyLibrary: LibraryState = { stations: [], movies: [], countries: [], recentlyPlayed: [] };
+const emptyLibrary: LibraryState = { stations: [], movies: [], countries: [], recentlyPlayed: [], tv: [] };
 
 type PreferencesValue = LibraryState & {
   ready: boolean;
+  toggleTv: (href:string)=>void;
+  clearHistory: ()=>void;
+  mergeFavorites: (saved:Pick<LibraryState,"stations"|"movies"|"countries"|"tv">)=>void;
   toggleStation: (station: RadioStation) => void;
   toggleMovie: (movie: FreeMovie) => void;
   toggleCountry: (country: Country) => void;
@@ -36,6 +39,14 @@ export function PreferencesProvider({ children }: React.PropsWithChildren) {
   const value = useMemo<PreferencesValue>(() => ({
     ...library,
     ready,
+    toggleTv: (href)=>setLibrary(current=>({...current,tv:current.tv.includes(href)?current.tv.filter(h=>h!==href):[href,...current.tv]})),
+    clearHistory: ()=>setLibrary(current=>({...current,recentlyPlayed:[]})),
+    mergeFavorites: saved=>setLibrary(current=>({...current,
+      stations:[...current.stations,...saved.stations.filter(v=>!current.stations.some(c=>c.stationuuid===v.stationuuid))],
+      movies:[...current.movies,...saved.movies.filter(v=>!current.movies.some(c=>c.identifier===v.identifier))],
+      countries:[...new Set([...current.countries,...saved.countries])],
+      tv:[...new Set([...current.tv,...saved.tv])]
+    })),
     toggleStation: (station) => setLibrary((current) => ({
       ...current,
       stations: current.stations.some((item) => item.stationuuid === station.stationuuid)

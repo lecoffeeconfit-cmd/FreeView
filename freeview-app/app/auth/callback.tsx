@@ -9,14 +9,15 @@ export default function AuthCallbackPage() {
   const router = useRouter();
   const [message, setMessage] = useState('Finishing sign-in…');
   useEffect(() => {
-    if (!supabase) { setMessage('Account sync is not configured.'); return; }
+    const client = supabase;
+    if (!client) { setMessage('Account sync is not configured.'); return; }
     const finish = async () => {
       try {
         const url = typeof window !== 'undefined' ? window.location.href : undefined;
-        if (url?.includes('code=')) {
-          const { error } = await supabase.auth.exchangeCodeForSession(url);
-          if (error) throw error;
-        }
+        const code=url?new URL(url).searchParams.get('code'):null;
+        if(code){const {error}=await client.auth.exchangeCodeForSession(code);if(error)throw error;}
+        const {data,error}=await client.auth.getSession();
+        if(error||!data.session)throw new Error('No active session');
         setMessage('You are signed in.');
         setTimeout(() => router.replace('/settings'), 700);
       } catch { setMessage('Sign-in could not be completed. Please return to Settings and try again.'); }
