@@ -45,7 +45,7 @@ To bootstrap the first administrator, insert that user's exact Auth UUID into `p
 - Movie search requires an Internet Archive `licenseurl` containing a public-domain marker. FreeView links to the item page and does not copy or retransmit the file.
 - Explore lists all 249 ISO country and territory codes, including places with no current radio listing. Station results and counts come from Radio Browser and can be incomplete.
 - The world clock lists the IANA time zones bundled with this build and applies daylight-saving rules through the device's `Intl` implementation.
-- The official TV directory currently includes NASA+, PBS SoCal, and Al Jazeera English Live. PBS live access is local to supported broadcast areas; other providers can vary by country.
+- The official TV directory currently includes NASA+, PBS SoCal, Al Jazeera English, FRANCE 24, DW, and NHK WORLD-JAPAN. PBS live access is local to supported broadcast areas; other providers can vary by country.
 - FreeView links to external TV players and station sites. Caption tracks and translated subtitles work only when the broadcaster provides them; FreeView does not currently create live captions or translate third-party streams. There is no EPG or direct TV stream embed.
 - The privacy and terms screens describe the current build and flag the remaining legal review and verified support contact required before public launch.
 

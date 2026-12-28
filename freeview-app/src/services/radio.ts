@@ -64,7 +64,7 @@ export async function radioCountries(limit = 250): Promise<Country[]> {
   } catch {
     // Keep the world directory browseable when the live station catalog is unavailable.
   }
-  const counts = new Map(directory.map((item) => [item.iso_3166_1.toUpperCase(), item]));
+  const counts = new Map(directory.map((item) => [item.iso_3166_1.toUpperCase(), item] as const));
   return WORLD_COUNTRIES.map((item) => {
     const live = counts.get(item.code);
     return { name: live?.name || item.name, iso_3166_1: item.code, stationcount: Number(live?.stationcount || 0) };

@@ -4,7 +4,7 @@ import { WORLD_COUNTRIES, WORLD_TIME_ZONES, type WorldTimeZone } from '../data/w
 import { colors } from '../theme';
 
 type Props = { countryCode?: string; countryName?: string };
-const countryNames = new Map(WORLD_COUNTRIES.map((item) => [item.code, item.name]));
+const countryNames = new Map(WORLD_COUNTRIES.map((item) => [item.code, item.name] as const));
 const zoneFormatters = new Map<string, { time: Intl.DateTimeFormat; date: Intl.DateTimeFormat }>();
 
 function zoneCity(timeZone: string) {

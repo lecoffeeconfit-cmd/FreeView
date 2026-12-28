@@ -9,7 +9,7 @@ import { WORLD_COUNTRIES } from '../src/data/worldCatalog';
 import { radioCountries } from '../src/services/radio';
 import { usePreferences } from '../src/state/PreferencesContext';
 
-const worldCountryByCode = new Map(WORLD_COUNTRIES.map((country) => [country.code, country]));
+const worldCountryByCode = new Map(WORLD_COUNTRIES.map((country) => [country.code, country] as const));
 
 function flagFor(code: string) {
   if (!/^[A-Z]{2}$/i.test(code)) return '◎';
