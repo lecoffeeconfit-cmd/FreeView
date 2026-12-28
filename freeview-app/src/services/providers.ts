@@ -2,6 +2,7 @@ export type TvProvider = {
   name: string;
   region: string;
   countryCodes: string[];
+  global?: boolean;
   description: string;
   href: string;
   badge: string;
@@ -10,6 +11,16 @@ export type TvProvider = {
 
 // These are official viewing destinations. FreeView links out instead of mirroring or rebroadcasting their streams.
 export const tvProviders: TvProvider[] = [
+  {
+    name: 'Al Jazeera English Live',
+    region: 'Qatar · international news service',
+    countryCodes: ['QA'],
+    global: true,
+    description: 'Official live video and audio coverage from Al Jazeera English. Access and player features can vary by location.',
+    href: 'https://www.aljazeera.com/video/live',
+    badge: 'NEWS · OFFICIAL',
+    accent: '#69D2E7',
+  },
   {
     name: 'NASA+',
     region: 'United States · international web access varies',

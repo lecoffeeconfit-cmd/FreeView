@@ -2,20 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AppShell, PageHeader } from '../src/components/AppShell';
+import { WorldClockPanel } from '../src/components/WorldClockPanel';
 import { colors, shadow } from '../src/theme';
 import type { Country } from '../src/types';
+import { WORLD_COUNTRIES } from '../src/data/worldCatalog';
 import { radioCountries } from '../src/services/radio';
 import { usePreferences } from '../src/state/PreferencesContext';
-
-// Approximate country centers keep the discovery globe lightweight and usable offline.
-// Countries without a plotted marker remain available in the searchable list below.
-const countryCenters: Record<string, { x: number; y: number }> = {
-  CA: { x: 27, y: 25 }, US: { x: 27, y: 37 }, MX: { x: 31, y: 48 }, BR: { x: 42, y: 62 },
-  AR: { x: 41, y: 75 }, GB: { x: 49, y: 31 }, FR: { x: 51, y: 34 }, DE: { x: 54, y: 32 },
-  ES: { x: 49, y: 40 }, NG: { x: 53, y: 51 }, ZA: { x: 56, y: 68 }, EG: { x: 58, y: 44 },
-  IN: { x: 69, y: 46 }, CN: { x: 75, y: 37 }, JP: { x: 84, y: 39 }, KR: { x: 81, y: 40 },
-  ID: { x: 77, y: 59 }, AU: { x: 83, y: 69 }, NZ: { x: 91, y: 79 },
-};
 
 function flagFor(code: string) {
   if (!/^[A-Z]{2}$/i.test(code)) return '◎';
@@ -38,7 +30,18 @@ function Globe({ countries, selectedCode, onSelect, diameter }: {
     return () => animation.stop();
   }, [pulse]);
 
-  const markers = countries.filter((country) => countryCenters[country.iso_3166_1.toUpperCase()]).slice(0, 14);
+  const selectedCenter = WORLD_COUNTRIES.find((item) => item.code === selectedCode?.toUpperCase());
+  const centerLongitude = selectedCenter?.longitude ?? 0;
+  const markers = countries.flatMap((country) => {
+    const data = WORLD_COUNTRIES.find((item) => item.code === country.iso_3166_1.toUpperCase());
+    if (data?.latitude == null || data.longitude == null) return [];
+    const latitude = data.latitude * Math.PI / 180;
+    const longitude = (data.longitude - centerLongitude) * Math.PI / 180;
+    const depth = Math.cos(latitude) * Math.cos(longitude);
+    if (depth < -0.04) return [];
+    const point = { x: 50 + Math.cos(latitude) * Math.sin(longitude) * 43, y: 50 - Math.sin(latitude) * 43 };
+    return [{ country, point }];
+  });
   return (
     <View style={{ width: diameter, height: diameter, alignSelf: 'center', marginVertical: 22 }}>
       <View style={{ position: 'absolute', left: '8%', top: '8%', width: '84%', height: '84%', borderRadius: diameter, borderWidth: 1, borderColor: '#4FC9F3', opacity: 0.18 }} />
@@ -57,10 +60,9 @@ function Globe({ countries, selectedCode, onSelect, diameter }: {
         <View style={{ position: 'absolute', left: '58%', top: '25%', width: '31%', height: '28%', borderRadius: 48, backgroundColor: '#498E7B', transform: [{ rotate: '10deg' }], opacity: 0.76 }} />
         <View style={{ position: 'absolute', left: '77%', top: '62%', width: '13%', height: '11%', borderRadius: 30, backgroundColor: '#559579', transform: [{ rotate: '19deg' }], opacity: 0.78 }} />
         <Animated.View pointerEvents="none" style={{ position: 'absolute', left: '45%', top: '45%', width: '10%', height: '10%', borderRadius: diameter, borderWidth: 2, borderColor: colors.yellow, opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.42] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.35] })] }} />
-        {markers.map((country) => {
-          const point = countryCenters[country.iso_3166_1.toUpperCase()];
+        {markers.map(({ country, point }) => {
           const selected = selectedCode === country.iso_3166_1;
-          return <Pressable key={country.iso_3166_1} onPress={() => onSelect(country)} accessibilityRole="button" accessibilityLabel={`${country.name}, ${country.stationcount} directory stations`} hitSlop={8} style={({ pressed }) => ({ position: 'absolute', left: `${point.x}%`, top: `${point.y}%`, width: selected ? 19 : 15, height: selected ? 19 : 15, marginLeft: -8, marginTop: -8, borderRadius: 12, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: selected ? colors.yellow : colors.blue, transform: [{ scale: pressed ? 1.18 : 1 }], shadowColor: colors.blue, shadowOpacity: 0.85, shadowRadius: 8, elevation: 5 })} />;
+          return <Pressable key={country.iso_3166_1} onPress={() => onSelect(country)} accessibilityRole="button" accessibilityLabel={`${country.name}, ${country.stationcount} radio directory stations`} hitSlop={8} style={({ pressed }) => ({ position: 'absolute', left: `${point.x}%`, top: `${point.y}%`, width: selected ? 14 : 8, height: selected ? 14 : 8, marginLeft: selected ? -7 : -4, marginTop: selected ? -7 : -4, borderRadius: 12, borderWidth: selected ? 2 : 1, borderColor: '#FFFFFF', backgroundColor: selected ? colors.yellow : colors.blue, opacity: pressed ? 1 : selected ? 1 : 0.8, transform: [{ scale: pressed ? 1.3 : 1 }], shadowColor: colors.blue, shadowOpacity: 0.85, shadowRadius: 8, elevation: 5 })} />;
         })}
         <View pointerEvents="none" style={{ position: 'absolute', right: 16, top: 16, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10, backgroundColor: '#0D1D2B', borderWidth: 1, borderColor: '#34566B' }}><Text style={{ color: colors.green, fontSize: 9, fontWeight: '900', letterSpacing: 1 }}>DIRECTORY LIVE</Text></View>
       </View>
@@ -89,7 +91,7 @@ export default function ExplorePage() {
 
   const filtered = useMemo(() => countries.filter((country) => country.name.toLowerCase().includes(query.toLowerCase()) || country.iso_3166_1.toLowerCase().includes(query.toLowerCase())), [countries, query]);
   const visibleCountries = showAll ? filtered : filtered.slice(0, 48);
-  const plottedCountries = countries.filter((country) => countryCenters[country.iso_3166_1.toUpperCase()]);
+  const plottedCountries = countries.filter((country) => WORLD_COUNTRIES.some((item) => item.code === country.iso_3166_1.toUpperCase() && item.latitude != null));
   const diameter = Math.min(450, Math.max(270, width - (width < 980 ? 76 : 110)));
 
   const openCountry = (country: Country) => router.push({ pathname: '/country/[code]', params: { code: country.iso_3166_1.toUpperCase() } });
@@ -101,7 +103,7 @@ export default function ExplorePage() {
 
   return (
     <AppShell>
-      <PageHeader eyebrow="Explore the globe" title="Where should we tune in?" description="Pick a place on the live radio directory globe, or search the country list. A country profile brings its stations and available official viewing links together." right={<Pressable onPress={pickRandom} style={{ backgroundColor: colors.yellow, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 12 }}><Text style={{ color: colors.ink, fontWeight: '900' }}>Surprise me</Text></Pressable>} />
+      <PageHeader eyebrow="Explore the globe" title="Where should we tune in?" description="Find radio by country, check official TV and news links where available, and see local broadcast times around the world." right={<Pressable onPress={pickRandom} style={{ backgroundColor: colors.yellow, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 12 }}><Text style={{ color: colors.ink, fontWeight: '900' }}>Surprise me</Text></Pressable>} />
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
         {(['globe', 'list'] as const).map((item) => <Pressable key={item} onPress={() => setMode(item)} accessibilityRole="button" accessibilityState={{ selected: mode === item }} style={{ borderRadius: 13, paddingHorizontal: 15, paddingVertical: 10, borderWidth: 1, borderColor: mode === item ? colors.blue : colors.line, backgroundColor: mode === item ? '#19374A' : colors.panel }}><Text style={{ color: mode === item ? colors.white : colors.muted, fontWeight: '800', fontSize: 12 }}>{item === 'globe' ? '◉  Interactive globe' : '☷  Country list'}</Text></Pressable>)}
       </View>
@@ -110,8 +112,8 @@ export default function ExplorePage() {
       {!loading && !error && mode === 'globe' ? (
         <View style={{ borderRadius: 24, padding: width < 600 ? 15 : 24, marginBottom: 22, backgroundColor: '#121F2E', borderWidth: 1, borderColor: '#2B4258', alignItems: 'center' }}>
           <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <View><Text style={{ color: colors.white, fontSize: 16, fontWeight: '900' }}>Live radio by country</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>Showing directory coverage, not TV availability</Text></View>
-            <View style={{ borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#173529', borderWidth: 1, borderColor: '#2A6C53' }}><Text style={{ color: colors.green, fontSize: 10, fontWeight: '900' }}>{plottedCountries.length} locations</Text></View>
+            <View><Text style={{ color: colors.white, fontSize: 16, fontWeight: '900' }}>World media explorer</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>Radio listings and verified official TV/news links</Text></View>
+            <View style={{ borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#173529', borderWidth: 1, borderColor: '#2A6C53' }}><Text style={{ color: colors.green, fontSize: 10, fontWeight: '900' }}>{plottedCountries.length} countries mapped</Text></View>
           </View>
           <Globe countries={plottedCountries} selectedCode={selected?.iso_3166_1} onSelect={setSelected} diameter={diameter} />
           {selected ? <View style={{ width: '100%', maxWidth: 540, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 17, backgroundColor: '#1A2B3D', borderWidth: 1, borderColor: '#354E67' }}>
@@ -121,8 +123,9 @@ export default function ExplorePage() {
           </View> : <Text style={{ color: colors.muted }}>Choose a marked country to open its profile.</Text>}
         </View>
       ) : null}
+      {!loading && mode === 'globe' ? <WorldClockPanel countryCode={selected?.iso_3166_1} countryName={selected?.name} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
-        <View><Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>{mode === 'globe' ? 'Browse all countries' : 'Country directory'}</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}>Search the countries returned by Radio Browser.</Text></View>
+        <View><Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>{mode === 'globe' ? 'Browse all countries' : 'Country directory'}</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}>Every country is listed; radio station counts come from Radio Browser.</Text></View>
         {selected ? <Pressable onPress={() => toggleCountry(selected)}><Text style={{ color: isCountrySaved(selected.iso_3166_1) ? colors.yellow : colors.blue, fontSize: 12, fontWeight: '900' }}>{isCountrySaved(selected.iso_3166_1) ? '★ Saved' : '☆ Save place'}</Text></Pressable> : null}
       </View>
       <TextInput value={query} onChangeText={(value) => { setQuery(value); setShowAll(false); }} placeholder="Search a country or code" placeholderTextColor="#8290A2" accessibilityLabel="Search countries" style={{ height: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel, color: colors.white, paddingHorizontal: 14, marginBottom: 14 }} />
@@ -132,7 +135,7 @@ export default function ExplorePage() {
             <Text style={{ fontSize: 23 }}>{flagFor(country.iso_3166_1)}</Text>
             <Pressable onPress={() => openCountry(country)} onLongPress={() => setSelected(country)} style={{ flex: 1 }} accessibilityLabel={`Open ${country.name} country profile`}>
               <Text numberOfLines={1} style={{ color: colors.white, fontSize: 13, fontWeight: '900' }}>{country.name}</Text>
-              <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>{country.stationcount.toLocaleString()} directory stations</Text>
+              <Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>{country.stationcount ? `${country.stationcount.toLocaleString()} radio directory stations` : 'No radio listings returned yet'}</Text>
             </Pressable>
             <Pressable onPress={() => { setSelected(country); if (mode === 'globe') openCountry(country); }} accessibilityLabel={`Open ${country.name} profile`} style={{ paddingHorizontal: 8, paddingVertical: 7 }}><Text style={{ color: colors.blue, fontSize: 11, fontWeight: '900' }}>Open</Text></Pressable>
             <Pressable onPress={() => toggleCountry(country)} accessibilityLabel={isCountrySaved(country.iso_3166_1) ? 'Remove country favorite' : 'Save country'} style={{ padding: 5 }}><Text style={{ color: isCountrySaved(country.iso_3166_1) ? colors.yellow : colors.muted }}>{isCountrySaved(country.iso_3166_1) ? '★' : '☆'}</Text></Pressable>

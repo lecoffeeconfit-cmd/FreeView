@@ -1,4 +1,5 @@
 import type { Country, RadioStation } from '../types';
+import { WORLD_COUNTRIES } from '../data/worldCatalog';
 
 const SEED_SERVER = 'https://de1.api.radio-browser.info';
 let cachedServers: string[] | null = null;
@@ -57,7 +58,17 @@ export async function searchStations(options: {
 }
 
 export async function radioCountries(limit = 250): Promise<Country[]> {
-  return request<Country[]>(`/json/countries?order=stationcount&reverse=true&limit=${limit}`);
+  let directory: Country[] = [];
+  try {
+    directory = await request<Country[]>(`/json/countries?order=stationcount&reverse=true&limit=${limit}`);
+  } catch {
+    // Keep the world directory browseable when the live station catalog is unavailable.
+  }
+  const counts = new Map(directory.map((item) => [item.iso_3166_1.toUpperCase(), item]));
+  return WORLD_COUNTRIES.map((item) => {
+    const live = counts.get(item.code);
+    return { name: live?.name || item.name, iso_3166_1: item.code, stationcount: Number(live?.stationcount || 0) };
+  }).sort((a, b) => b.stationcount - a.stationcount || a.name.localeCompare(b.name));
 }
 
 export async function stationById(uuid: string): Promise<RadioStation | null> {
