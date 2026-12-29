@@ -96,12 +96,12 @@ export function LiveCaptions(){
       rec.start(track);setRunning(true);setBusy(false);setStatus('Live captions active · processing on this device');
     }catch(e){if(mounted.current&&generation.current===token)stop(e instanceof Error?e.message:'Could not start captions.');}
   }
-  const panel:React.CSSProperties={background:'#152638',border:'1px solid #365368',borderRadius:20,padding:20,color:'#edf6ff',maxWidth:780};
-  const field:React.CSSProperties={color:'#e9f4ff',background:'#0d1c2b',border:'1px solid #3a536d',borderRadius:11,padding:12,fontSize:15,width:'100%',marginTop:6};
-  const button:React.CSSProperties={background:'#ffd65a',border:0,borderRadius:12,padding:'12px 16px',color:'#11202c',fontWeight:800,fontSize:14,cursor:'pointer'};
+  const panel:React.CSSProperties={background:'#1C1F22',border:'1px solid #363C3F',borderRadius:20,padding:20,color:'#D3DBD8',maxWidth:780};
+  const field:React.CSSProperties={color:'#D3DBD8',background:'#15181A',border:'1px solid #363C3F',borderRadius:11,padding:12,fontSize:15,width:'100%',marginTop:6};
+  const button:React.CSSProperties={background:'#ffd65a',border:0,borderRadius:12,padding:'12px 16px',color:'#15181A',fontWeight:800,fontSize:14,cursor:'pointer'};
   return <div style={panel}>
     <div style={{fontSize:20,fontWeight:900}}>Live caption studio</div>
-    <p style={{color:'#b6c7d9',lineHeight:1.55,fontSize:14}}>Caption spoken audio from your FreeView radio or a broadcaster's browser tab. Select the spoken and output languages, prepare the models, then share that tab's audio.</p>
+    <p style={{color:'#A9B3B6',lineHeight:1.55,fontSize:14}}>Caption spoken audio from your FreeView radio or a broadcaster's browser tab. Select the spoken and output languages, prepare the models, then share that tab's audio.</p>
     {supported===false?<p style={{color:'#ffd65a'}}>This browser does not support the required on-device audio-track recognition. Try a current desktop Chrome browser with supported language packs, or use your browser's accessibility Live Caption and broadcaster subtitles.</p>:null}
     <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
       <label style={{flex:'1 1 220px',fontSize:14}}>Spoken language<select style={field} disabled={running||busy} value={source} onChange={e=>{resetModels();setSource(e.target.value);}}>{LANGUAGES.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
@@ -111,14 +111,14 @@ export function LiveCaptions(){
       {!running?<><button style={{...button,opacity:busy||!supported?.valueOf()?0.5:1}} disabled={busy||!supported} onClick={prepare}>{prepared?'Check speech model':'Prepare speech model'}</button>
       {target!=='same'&&<button style={button} disabled={busy||!prepared} onClick={prepareTranslation}>{translationReady?'Check translation':'Prepare translation'}</button>}
       <button style={{...button,opacity:!prepared||(target!=='same'&&!translationReady)||busy?.valueOf()?0.5:1}} disabled={!supported||!prepared||busy||(target!=='same'&&!translationReady)} onClick={start}>Start live captions</button></>:<button style={button} onClick={()=>stop()}>Stop captions</button>}
-      <button style={{...button,background:'#294056',color:'#fff'}} onClick={()=>{setSegments([]);setInterim('');}}>Clear text</button>
+      <button style={{...button,background:'#363C3F',color:'#fff'}} onClick={()=>{setSegments([]);setInterim('');}}>Clear text</button>
     </div>
-    <div role="status" style={{color:'#79d9f5',fontSize:14,marginBottom:14}}>{status}</div>
-    <div aria-live="polite" style={{minHeight:160,maxHeight:340,overflowY:'auto',borderRadius:14,padding:16,background:'#091725',fontSize:18,lineHeight:1.55}}>
-      {segments.length===0&&!interim?<span style={{color:'#8eabc1'}}>Spoken captions will appear here.</span>:null}
-      {segments.map(row=><div key={row.id} style={{padding:'8px 0',borderBottom:'1px solid #21364a'}}><div>{row.translated||row.original}</div>{row.translated&&<div style={{color:'#90a7bd',fontSize:13}}>{row.original}</div>}</div>)}
-      {interim?<div style={{color:'#9aafc1'}}>{interim}</div>:null}
+    <div role="status" style={{color:'#79CFE6',fontSize:14,marginBottom:14}}>{status}</div>
+    <div aria-live="polite" style={{minHeight:160,maxHeight:340,overflowY:'auto',borderRadius:14,padding:16,background:'#15181A',fontSize:18,lineHeight:1.55}}>
+      {segments.length===0&&!interim?<span style={{color:'#A9B3B6'}}>Spoken captions will appear here.</span>:null}
+      {segments.map(row=><div key={row.id} style={{padding:'8px 0',borderBottom:'1px solid #25292C'}}><div>{row.translated||row.original}</div>{row.translated&&<div style={{color:'#A9B3B6',fontSize:13}}>{row.original}</div>}</div>)}
+      {interim?<div style={{color:'#A9B3B6'}}>{interim}</div>:null}
     </div>
-    <p style={{fontSize:12,lineHeight:1.6,color:'#9db2c8'}}>Only the tab you explicitly share is processed. FreeView does not record or upload audio, video, or transcripts. Language and translation availability depends on your browser and downloaded models. Automated captions may be delayed or inaccurate; protected or unsupported streams may not provide usable audio.</p>
+    <p style={{fontSize:12,lineHeight:1.6,color:'#A9B3B6'}}>Only the tab you explicitly share is processed. FreeView does not record or upload audio, video, or transcripts. Language and translation availability depends on your browser and downloaded models. Automated captions may be delayed or inaccurate; protected or unsupported streams may not provide usable audio.</p>
   </div>;
 }

@@ -69,18 +69,18 @@ export default function RadioPage(){
   const group=BAND_OPTIONS.find(b=>b.id===applied.band);
   return <AppShell>
     <PageHeader eyebrow="Global signal" title="Tune in. Anywhere." description="Find local and international radio by broadcast type, language or location."/>
-    <View style={{padding:17,borderRadius:22,backgroundColor:'#112437',borderColor:'#2D526B',borderWidth:1,marginBottom:18}}>
+    <View style={{padding:17,borderRadius:22,backgroundColor:'#213B35',borderColor:'#363C3F',borderWidth:1,marginBottom:18}}>
       <Text style={{color:colors.blue,fontWeight:'900',fontSize:11,letterSpacing:1.1,marginBottom:8}}>CHOOSE YOUR BAND</Text>
       <RadioBandPicker value={filters.band} onChange={band=>update({band},true)}/>
       <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'flex-start',gap:9}}>
-        <TextInput value={filters.query} onChangeText={query=>update({query})} onSubmitEditing={()=>load(filters)} placeholder="Station name or frequency" placeholderTextColor="#8290A2" style={{...field,flexGrow:2,minWidth:150}} returnKeyType="search"/>
+        <TextInput value={filters.query} onChangeText={query=>update({query})} onSubmitEditing={()=>load(filters)} placeholder="Station name or frequency" placeholderTextColor="#A9B3B6" style={{...field,flexGrow:2,minWidth:150}} returnKeyType="search"/>
         <CountryPicker code={filters.country} onChange={country=>update({country,region:''},true)}/>
         <Pressable accessibilityRole="button" onPress={()=>setAdvanced(!advanced)} style={{...chip,height:46,justifyContent:'center'}}><Text style={{color:colors.blue,fontWeight:'800'}}>{advanced?'Hide filters':'Area & language'}</Text></Pressable>
         <Pressable onPress={()=>load(filters)} style={{height:46,borderRadius:13,backgroundColor:colors.yellow,paddingHorizontal:18,justifyContent:'center'}}><Text style={{color:colors.ink,fontWeight:'900'}}>Search</Text></Pressable>
       </View>
       {advanced?<View style={{flexDirection:'row',flexWrap:'wrap',gap:9,marginTop:10}}>
-        <TextInput value={filters.region} onChangeText={region=>update({region})} onSubmitEditing={()=>load(filters)} placeholder="State / province / region" placeholderTextColor="#8290A2" style={{...field,flexGrow:1,minWidth:140}}/>
-        <TextInput value={filters.language} onChangeText={language=>update({language})} onSubmitEditing={()=>load(filters)} placeholder="Language" placeholderTextColor="#8290A2" style={{...field,flexGrow:1,minWidth:120}}/>
+        <TextInput value={filters.region} onChangeText={region=>update({region})} onSubmitEditing={()=>load(filters)} placeholder="State / province / region" placeholderTextColor="#A9B3B6" style={{...field,flexGrow:1,minWidth:140}}/>
+        <TextInput value={filters.language} onChangeText={language=>update({language})} onSubmitEditing={()=>load(filters)} placeholder="Language" placeholderTextColor="#A9B3B6" style={{...field,flexGrow:1,minWidth:120}}/>
         <Pressable onPress={()=>load(filters)} style={chip}><Text style={{color:colors.blue,fontWeight:'800'}}>Apply</Text></Pressable>
         <Pressable onPress={saveArea} style={chip}><Text style={{color:colors.muted,fontWeight:'800'}}>Save my area</Text></Pressable>
       </View>:null}
@@ -90,8 +90,8 @@ export default function RadioPage(){
       </View>
       {areaNotice?<Text style={{color:colors.green,fontSize:12,marginTop:8}}>{areaNotice}</Text>:null}
     </View>
-    <View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginBottom:16}}>{genres.map(genre=><Pressable key={genre} onPress={()=>update({genre},true)} accessibilityState={{selected:filters.genre===genre}} style={{borderRadius:18,paddingHorizontal:12,paddingVertical:8,borderWidth:1,borderColor:filters.genre===genre?colors.blue:colors.line,backgroundColor:filters.genre===genre?'#1B3C50':colors.panel}}><Text style={{color:filters.genre===genre?colors.white:colors.muted,fontWeight:'800',fontSize:12}}>{genre}</Text></Pressable>)}</View>
-    {applied.band==='satellite'?<View style={{padding:14,marginBottom:14,borderRadius:15,backgroundColor:'#173149',borderWidth:1,borderColor:'#305876'}}><Text style={{color:colors.white,fontWeight:'800',marginBottom:5}}>Free satellite radio · official online listening</Text><Text style={{color:colors.muted,fontSize:12,lineHeight:18}}>These listings appear on subscription-free satellite services. Listen through the broadcaster's web page; satellite reception itself requires compatible hardware and coverage. Paid satellite services are not unlocked.</Text></View>:null}
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginBottom:16}}>{genres.map(genre=><Pressable key={genre} onPress={()=>update({genre},true)} accessibilityState={{selected:filters.genre===genre}} style={{borderRadius:18,paddingHorizontal:12,paddingVertical:8,borderWidth:1,borderColor:filters.genre===genre?colors.blue:colors.line,backgroundColor:filters.genre===genre?'#213B35':colors.panel}}><Text style={{color:filters.genre===genre?colors.white:colors.muted,fontWeight:'800',fontSize:12}}>{genre}</Text></Pressable>)}</View>
+    {applied.band==='satellite'?<View style={{padding:14,marginBottom:14,borderRadius:15,backgroundColor:'#213B35',borderWidth:1,borderColor:'#363C3F'}}><Text style={{color:colors.white,fontWeight:'800',marginBottom:5}}>Free satellite radio · official online listening</Text><Text style={{color:colors.muted,fontSize:12,lineHeight:18}}>These listings appear on subscription-free satellite services. Listen through the broadcaster's web page; satellite reception itself requires compatible hardware and coverage. Paid satellite services are not unlocked.</Text></View>:null}
     <RadioControls/>
     {currentStation?<Text style={{color:colors.green,fontSize:12,fontWeight:'800',marginBottom:10}}>{playerLoading?'Connecting to':playing?'Now playing':'Selected'}: {currentStation.name}</Text>:null}
     {playbackError?<Text style={{color:colors.coral,marginBottom:12}}>{playbackError}</Text>:null}

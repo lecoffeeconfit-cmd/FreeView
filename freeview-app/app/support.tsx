@@ -12,7 +12,7 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, aut
 }) {
   return <View style={{ marginTop: 13 }}>
     <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '800', marginBottom: 6 }}>{label}</Text>
-    <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#8290A2" autoCapitalize={autoCapitalize} multiline={multiline} style={{ minHeight: multiline ? 100 : 46, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: '#101A27', color: colors.white, paddingHorizontal: 13, paddingVertical: 12, textAlignVertical: multiline ? 'top' : 'center' }} />
+    <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#A9B3B6" autoCapitalize={autoCapitalize} multiline={multiline} style={{ minHeight: multiline ? 100 : 46, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: '#15181A', color: colors.white, paddingHorizontal: 13, paddingVertical: 12, textAlignVertical: multiline ? 'top' : 'center' }} />
   </View>;
 }
 
@@ -102,10 +102,10 @@ export default function SupportPage() {
   return <AppShell>
     <PageHeader eyebrow="FreeView help" title="Support and station review" description="Report a broken or unsafe directory entry, or suggest a station for review. FreeView only lists a submitted station after its source and access terms are checked." />
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
-      {([{ id: 'report', title: 'Report a station' }, { id: 'submit', title: 'Suggest a station' }] as const).map((option) => <Pressable key={option.id} onPress={() => { setKind(option.id); setNotice(''); setError(''); }} accessibilityRole="button" accessibilityState={{ selected: kind === option.id }} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 13, borderWidth: 1, borderColor: kind === option.id ? colors.blue : colors.line, backgroundColor: kind === option.id ? '#19374A' : colors.panel }}><Text style={{ color: kind === option.id ? colors.white : colors.muted, fontWeight: '800' }}>{option.title}</Text></Pressable>)}
+      {([{ id: 'report', title: 'Report a station' }, { id: 'submit', title: 'Suggest a station' }] as const).map((option) => <Pressable key={option.id} onPress={() => { setKind(option.id); setNotice(''); setError(''); }} accessibilityRole="button" accessibilityState={{ selected: kind === option.id }} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 13, borderWidth: 1, borderColor: kind === option.id ? colors.blue : colors.line, backgroundColor: kind === option.id ? '#213B35' : colors.panel }}><Text style={{ color: kind === option.id ? colors.white : colors.muted, fontWeight: '800' }}>{option.title}</Text></Pressable>)}
     </View>
 
-    <View style={{ maxWidth: 760, borderRadius: 22, padding: 19, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258', marginBottom: 22 }}>
+    <View style={{ maxWidth: 760, borderRadius: 22, padding: 19, backgroundColor: '#1C1F22', borderWidth: 1, borderColor: '#363C3F', marginBottom: 22 }}>
       {!authChecked ? <ActivityIndicator color={colors.blue} style={{ padding: 12 }} /> : null}
       {authChecked && !supabase ? <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 20 }}>The dedicated FreeView backend is not configured, so submissions are paused in this build. Account and report data must stay isolated from other projects.</Text> : null}
       {authChecked && supabase && !signedIn ? <View><Text style={{ color: colors.muted, fontSize: 13, lineHeight: 20 }}>Browsing and playback stay open to guests. Sign in only if you want to send this item to the moderation queue.</Text><Pressable onPress={() => router.push('/settings')} style={{ alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: colors.yellow, marginTop: 12 }}><Text style={{ color: colors.ink, fontWeight: '900' }}>Go to account settings</Text></Pressable></View> : null}
@@ -118,7 +118,7 @@ export default function SupportPage() {
         <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '800', marginTop: 14, marginBottom: 7 }}>Reason</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>{[
           ['broken_stream', 'Stream is broken'], ['wrong_metadata', 'Wrong information'], ['rights_or_safety', 'Rights or safety concern'], ['other', 'Other'],
-        ].map(([value, label]) => <Pressable key={value} onPress={() => setCategory(value)} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: category === value ? colors.blue : colors.line, backgroundColor: category === value ? '#1B3C50' : '#101A27' }}><Text style={{ color: category === value ? colors.white : colors.muted, fontSize: 11, fontWeight: '800' }}>{label}</Text></Pressable>)}</View>
+        ].map(([value, label]) => <Pressable key={value} onPress={() => setCategory(value)} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: category === value ? colors.blue : colors.line, backgroundColor: category === value ? '#213B35' : '#15181A' }}><Text style={{ color: category === value ? colors.white : colors.muted, fontSize: 11, fontWeight: '800' }}>{label}</Text></Pressable>)}</View>
         <Field label="Details (optional)" value={details} onChangeText={setDetails} placeholder="What happened? Please do not include private information." multiline />
       </> : <>
         <Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>Suggest a station</Text>

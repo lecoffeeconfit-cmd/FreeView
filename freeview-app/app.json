@@ -4,6 +4,7 @@
     "slug": "freeview",
     "scheme": "freeview",
     "version": "1.0.0",
+    "icon": "./src/assets/app-icon.png",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -19,8 +20,9 @@
       "output": "single",
       "name": "FreeView — entertainment without borders",
       "shortName": "FreeView",
-      "themeColor": "#101522",
-      "backgroundColor": "#101522"
+      "themeColor": "#101214",
+      "backgroundColor": "#101214",
+      "favicon": "./public/icon-512.png"
     },
     "plugins": [
       "expo-router",

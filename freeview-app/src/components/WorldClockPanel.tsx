@@ -39,10 +39,11 @@ function ClockCard({ item, now, countryOverride, width }: { item: WorldTimeZone;
   const place = countryOverride || regionName(item.countryCodes[0] || '');
   const clock = formatZoneTime(item.timeZone, now);
   return (
-    <View style={{ width: width >= 1040 ? '31%' as never : width >= 650 ? '48%' as never : '100%' as never, minWidth: width >= 1040 ? 210 : undefined, padding: 13, borderRadius: 16, backgroundColor: '#17283A', borderWidth: 1, borderColor: '#2B4258' }}>
+    <View style={{ flexGrow: 1, flexBasis: width >= 1040 ? '30%' as never : width >= 650 ? '45%' as never : '100%' as never, minWidth: width >= 1040 ? 220 : width >= 650 ? 205 : undefined, padding: 13, borderRadius: 16, backgroundColor: '#1C1F22', borderWidth: 1, borderColor: '#363C3F' }}>
       <Text numberOfLines={1} style={{ color: colors.white, fontSize: 13, fontWeight: '900' }}>{place} · {zoneCity(item.timeZone)}</Text>
       <Text style={{ color: colors.yellow, fontSize: 21, fontWeight: '900', marginTop: 7, fontVariant: ['tabular-nums'] }}>{clock.time}</Text>
-      <Text style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}>{clock.date} · {item.timeZone}</Text>
+      <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 3 }}>{clock.date}</Text>
+      <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 16, marginTop: 2 }}>{item.timeZone}</Text>
     </View>
   );
 }
@@ -70,13 +71,13 @@ export function WorldClockPanel({ countryCode, countryName }: Props) {
   const placeName = countryName || (normalizedCode ? regionName(normalizedCode) : 'your selected place');
 
   return (
-    <View style={{ borderRadius: 22, padding: width < 600 ? 15 : 20, marginBottom: 22, backgroundColor: '#121F2E', borderWidth: 1, borderColor: '#2B4258' }}>
+    <View style={{ borderRadius: 22, padding: width < 600 ? 15 : 20, marginBottom: 22, backgroundColor: '#15181A', borderWidth: 1, borderColor: '#363C3F' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <View style={{ flex: 1, minWidth: 210 }}>
           <Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>World clock</Text>
           <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 4 }}>Check local broadcast times before you tune in.</Text>
         </View>
-        <View style={{ paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, backgroundColor: '#193247', borderWidth: 1, borderColor: '#34536D' }}>
+        <View style={{ paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14, backgroundColor: '#25292C', borderWidth: 1, borderColor: '#363C3F' }}>
           <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '800' }}>YOUR DEVICE</Text>
           <Text style={{ color: colors.blue, fontSize: 17, fontWeight: '900', marginTop: 2 }}>{localTime}</Text>
         </View>
@@ -94,7 +95,7 @@ export function WorldClockPanel({ countryCode, countryName }: Props) {
       <View style={{ marginTop: 18 }}>
         <Text style={{ color: colors.white, fontSize: 14, fontWeight: '900' }}>Browse every time zone</Text>
         <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{WORLD_TIME_ZONES.length} mapped IANA time-zone entries</Text>
-        <TextInput value={query} onChangeText={(value) => { setQuery(value); setShowAll(false); }} placeholder="Search country, city, or time zone" placeholderTextColor="#8290A2" accessibilityLabel="Search world time zones" style={{ height: 44, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel, color: colors.white, paddingHorizontal: 13, marginTop: 10 }} />
+        <TextInput value={query} onChangeText={(value) => { setQuery(value); setShowAll(false); }} placeholder="Search country, city, or time zone" placeholderTextColor="#A9B3B6" accessibilityLabel="Search world time zones" style={{ height: 44, borderRadius: 13, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel, color: colors.white, paddingHorizontal: 13, marginTop: 10 }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 10 }}>
           {visibleZones.map((zone) => <ClockCard key={zone.timeZone} item={zone} now={now} width={width} />)}
         </View>

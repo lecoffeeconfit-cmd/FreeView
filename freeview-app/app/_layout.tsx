@@ -9,7 +9,7 @@ export default function RootLayout() {
     <PreferencesProvider>
       <RadioPlayerProvider>
         <StatusBar barStyle="light-content" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0E1421' } }} />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#15181A' } }} />
       </RadioPlayerProvider>
     </PreferencesProvider>
   );

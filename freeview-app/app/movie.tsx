@@ -30,7 +30,7 @@ export default function MoviePage() {
       <PageHeader eyebrow="Provider item" title={movie?.title || (loading ? 'Checking item rights…' : 'Item unavailable')} description="FreeView checks the license field before displaying a public-domain badge and keeps the viewing experience on the Internet Archive." />
       {loading ? <ActivityIndicator color={colors.blue} style={{ padding: 32 }} /> : null}
       {movie ? <View style={{ maxWidth: 740, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.line }}>
-        <Image source={{ uri: movieArtworkUrl(movie) }} style={{ width: '100%', height: 360, backgroundColor: '#23374B' }} resizeMode="cover" />
+        <Image source={{ uri: movieArtworkUrl(movie) }} style={{ width: '100%', height: 360, backgroundColor: '#25292C' }} resizeMode="cover" />
         <View style={{ padding: 22 }}>
           <Text style={{ color: colors.green, fontSize: 11, fontWeight: '900', letterSpacing: 1.2 }}>PUBLIC-DOMAIN LICENSE FIELD FOUND</Text>
           <Text style={{ color: colors.white, fontSize: 14, lineHeight: 22, marginTop: 12 }}>{movie.description || 'The contributor lists a public-domain license. Review the item page for complete file and rights information.'}</Text>

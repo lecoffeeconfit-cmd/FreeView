@@ -41,16 +41,16 @@ export default function StationDetailPage() {
     <PageHeader eyebrow="Station details" title={station?.name || (loading ? 'Loading station…' : 'Station unavailable')} description={station?.source==='official'?'Official broadcaster listening destination. Availability and permissions remain with the broadcaster.':'Station information comes from the community-maintained Radio Browser directory. Availability and permissions are controlled by the broadcaster.'} />
     {loading ? <ActivityIndicator color={colors.blue} style={{ padding: 30 }} /> : null}
     {error ? <Text style={{ color: colors.coral, marginBottom: 18 }}>{error}</Text> : null}
-    {station ? <View style={{ maxWidth: 760, borderRadius: 23, padding: 21, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C4258' }}>
-      <View style={{ width: 68, height: 68, borderRadius: 22, backgroundColor: '#263D55', alignItems: 'center', justifyContent: 'center', marginBottom: 15 }}><Text style={{ color: colors.blue, fontSize: 30 }}>◖</Text></View>
+    {station ? <View style={{ maxWidth: 760, borderRadius: 23, padding: 21, backgroundColor: '#1C1F22', borderWidth: 1, borderColor: '#363C3F' }}>
+      <View style={{ width: 68, height: 68, borderRadius: 22, backgroundColor: '#25292C', alignItems: 'center', justifyContent: 'center', marginBottom: 15 }}><Text style={{ color: colors.blue, fontSize: 30 }}>◖</Text></View>
       <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 20 }}>{[station.country, station.state, station.language?.split(',')[0]].filter(Boolean).join(' · ') || 'Internet radio station'}</Text>
       <Text style={{ color: colors.white, fontSize: 13, lineHeight: 20, marginTop: 12 }}>{station.source==='official'?'This destination was checked against the broadcaster’s own information. Playback and geographic availability may vary.':'Stream information is community-submitted. FreeView does not guarantee ownership or availability in every location.'}</Text>
       <CaptionsInfoCard sourceName={station.name} sourceLanguage={station.language?.split(',')[0]} sourceUrl={station.homepage} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
-        {stationBands(station).map(b=><View key={b} style={{padding:8,borderRadius:12,backgroundColor:'#203247'}}><Text style={{color:colors.blue,fontWeight:'900',fontSize:12}}>{bandLabel(b)}</Text></View>)}
+        {stationBands(station).map(b=><View key={b} style={{padding:8,borderRadius:12,backgroundColor:'#25292C'}}><Text style={{color:colors.blue,fontWeight:'900',fontSize:12}}>{bandLabel(b)}</Text></View>)}
         {stationFrequency(station)?<Text style={{color:colors.white,padding:8}}>{stationFrequency(station)}</Text>:null}
-        {station.codec ? <View style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, backgroundColor: '#203247' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>{station.codec}{station.bitrate ? ` · ${station.bitrate} kbps` : ''}</Text></View> : null}
-        {station.tags?.split(',').slice(0, 6).map((tag) => <View key={tag} style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, backgroundColor: '#203247' }}><Text style={{ color: colors.blue, fontSize: 11, fontWeight: '800' }}>{tag.trim()}</Text></View>)}
+        {station.codec ? <View style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, backgroundColor: '#25292C' }}><Text style={{ color: colors.muted, fontSize: 11, fontWeight: '800' }}>{station.codec}{station.bitrate ? ` · ${station.bitrate} kbps` : ''}</Text></View> : null}
+        {station.tags?.split(',').slice(0, 6).map((tag) => <View key={tag} style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: 14, backgroundColor: '#25292C' }}><Text style={{ color: colors.blue, fontSize: 11, fontWeight: '800' }}>{tag.trim()}</Text></View>)}
       </View>
       {currentStation?.stationuuid===station.stationuuid&&startupMs!=null?<Text style={{color:colors.muted,marginTop:12}}>Playback startup: {(startupMs/1000).toFixed(1)} seconds · buffering events: {bufferingCount||0}</Text>:null}
       {playbackError && currentStation?.stationuuid === station.stationuuid ? <Text style={{ color: colors.coral, marginTop: 14 }}>{playbackError}</Text> : null}
