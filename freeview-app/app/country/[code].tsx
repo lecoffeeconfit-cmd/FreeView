@@ -73,7 +73,7 @@ export default function CountryProfilePage() {
         <ActionButton label="World clock" secondary onPress={() => router.push({pathname:'/explore',params:{code}})} />
       </View>
 
-      <View style={{padding:16,borderRadius:20,backgroundColor:'#213B35',borderWidth:1,borderColor:'#426551',marginBottom:20}}>
+      <View style={{padding:16,borderRadius:20,backgroundColor:colors.tint,borderWidth:1,borderColor:colors.tintLine,marginBottom:20}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:10,marginBottom:10}}>
           <View style={{flex:1,minWidth:190}}>
             <Text style={{color:colors.accent,fontSize:10,fontWeight:'900',letterSpacing:1}}>LOCAL RADIO · {country.iso_3166_1}</Text>
@@ -100,7 +100,7 @@ export default function CountryProfilePage() {
         <Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>Languages in these station listings</Text>
         {languages.length ? chips(languages) : <Text style={{ color: colors.muted, marginTop: 7 }}>The returned stations did not provide language metadata.</Text>}
         <Text style={{ color: colors.white, fontSize: 15, fontWeight: '900', marginTop: 17 }}>Station tags and genres</Text>
-        {genres.length ? chips(genres, colors.green) : <Text style={{ color: colors.muted, marginTop: 7 }}>No genre tags were supplied in these results.</Text>}
+        {genres.length ? chips(genres, colors.accent) : <Text style={{ color: colors.muted, marginTop: 7 }}>No genre tags were supplied in these results.</Text>}
       </View>
 
       <View style={{ borderRadius: 20, padding: 18, marginBottom: 20, backgroundColor: '#1C1F22', borderWidth: 1, borderColor: '#363C3F' }}>

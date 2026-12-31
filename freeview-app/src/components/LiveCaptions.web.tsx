@@ -96,8 +96,8 @@ export function LiveCaptions(){
       rec.start(track);setRunning(true);setBusy(false);setStatus('Live captions active · processing on this device');
     }catch(e){if(mounted.current&&generation.current===token)stop(e instanceof Error?e.message:'Could not start captions.');}
   }
-  const panel:React.CSSProperties={background:'#1C1F22',border:'1px solid #363C3F',borderRadius:20,padding:20,color:'#D3DBD8',maxWidth:780};
-  const field:React.CSSProperties={color:'#D3DBD8',background:'#15181A',border:'1px solid #363C3F',borderRadius:11,padding:12,fontSize:15,width:'100%',marginTop:6};
+  const panel:React.CSSProperties={background:'#1C1F22',border:'1px solid #363C3F',borderRadius:20,padding:20,color:'#D3DBE4',maxWidth:780};
+  const field:React.CSSProperties={color:'#D3DBE4',background:'#15181A',border:'1px solid #363C3F',borderRadius:11,padding:12,fontSize:15,width:'100%',marginTop:6};
   const button:React.CSSProperties={background:'#ffd65a',border:0,borderRadius:12,padding:'12px 16px',color:'#15181A',fontWeight:800,fontSize:14,cursor:'pointer'};
   return <div style={panel}>
     <div style={{fontSize:20,fontWeight:900}}>Live caption studio</div>

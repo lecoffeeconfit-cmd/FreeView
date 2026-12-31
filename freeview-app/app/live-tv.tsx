@@ -175,17 +175,17 @@ export default function LiveTvPage() {
             borderColor: colors.line,
             ...shadow,
           }}>
-            <View style={{ aspectRatio: 16 / 9, minHeight: 118, backgroundColor: '#172923', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <View style={{ aspectRatio: 16 / 9, minHeight: 118, backgroundColor: '#172838', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               <View pointerEvents="none" style={{ position: 'absolute', width: 190, height: 190, borderRadius: 100, borderWidth: 1, borderColor: provider.accent + '42', right: -32, top: -60 }} />
               <View pointerEvents="none" style={{ position: 'absolute', width: 122, height: 122, borderRadius: 70, borderWidth: 1, borderColor: provider.accent + '35', left: -40, bottom: -61 }} />
               <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: provider.accent + '20', borderWidth: 1, borderColor: provider.accent + '70', alignItems: 'center', justifyContent: 'center' }}>
                 <MediaIcon name="tv" color={provider.accent} size={31} />
               </View>
-              <View style={{ position: 'absolute', left: 12, top: 12, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, minHeight: 25, borderRadius: 13, backgroundColor: '#0C1513' }}>
+              <View style={{ position: 'absolute', left: 12, top: 12, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, minHeight: 25, borderRadius: 13, backgroundColor: '#0D1520' }}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.coral }} />
                 <Text style={{ color: colors.white, fontSize: 10, fontWeight: '900' }}>{kind}</Text>
               </View>
-              <Pressable accessibilityRole="button" accessibilityLabel={saved ? 'Remove saved channel' : 'Save channel'} onPress={() => toggleTv(savedHref || provider.href)} style={{ position: 'absolute', right: 10, top: 9, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0C1513' }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={saved ? 'Remove saved channel' : 'Save channel'} onPress={() => toggleTv(savedHref || provider.href)} style={{ position: 'absolute', right: 10, top: 9, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0D1520' }}>
                 <MediaIcon name={saved ? 'bookmarkFilled' : 'bookmark'} color={saved ? colors.favorite : colors.white} size={19} />
               </Pressable>
             </View>

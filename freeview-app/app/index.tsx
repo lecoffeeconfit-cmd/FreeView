@@ -17,7 +17,7 @@ import { useRadioPlayer } from '../src/state/RadioPlayerContext';
 const categories = [
   { icon: 'tv', title: 'Live TV', note: 'Official channels & broadcasts', color: colors.coral, surface: '#382627', route: '/live-tv' },
   { icon: 'film', title: 'Free movies', note: 'Classic films & free viewing', color: colors.violet, surface: '#2F293D', route: '/movies' },
-  { icon: 'radio', title: 'Radio worldwide', note: 'AM, FM, internet & satellite', color: colors.accent, surface: '#233B32', route: '/radio' },
+  { icon: 'radio', title: 'Radio worldwide', note: 'AM, FM, internet & satellite', color: colors.accent, surface: colors.tint, route: '/radio' },
   { icon: 'globe', title: 'Explore', note: 'Countries, stations & time zones', color: colors.blue, surface: '#24383E', route: '/explore' },
   { icon: 'news', title: 'Live news', note: 'Official news broadcasters', color: colors.coral, surface: colors.panel, route: '/live-tv?category=News' },
   { icon: 'captions', title: 'Live captions', note: 'Speech captions & translation', color: colors.blue, surface: colors.panel, route: '/captions' },

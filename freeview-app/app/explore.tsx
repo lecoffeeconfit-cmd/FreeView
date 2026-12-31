@@ -55,18 +55,18 @@ function ConnectionSummary({ countryName, stats }: { countryName: string; stats:
   const isLoading = !stats;
   const ratio = stats && stats.checkedCount ? stats.onlineCount / stats.checkedCount : null;
   const signalLabel = ratio == null ? 'Awaiting reports' : ratio >= 0.8 ? 'High' : ratio >= 0.55 ? 'Mixed' : 'Limited';
-  const signalColor = ratio == null ? colors.muted : ratio >= 0.8 ? colors.green : ratio >= 0.55 ? colors.yellow : colors.coral;
+  const signalColor = ratio == null ? colors.muted : ratio >= 0.8 ? colors.green : ratio >= 0.55 ? colors.favorite : colors.coral;
   const activeBars = ratio == null ? 0 : Math.round(ratio * 5);
   const metricCard = { flex: 1, minWidth: 132, padding: 13, borderRadius: 15, backgroundColor: '#15181A', borderWidth: 1, borderColor: '#363C3F' } as const;
 
   return (
-    <View style={{ width: '100%', maxWidth: 540, marginTop: 10, padding: 14, borderRadius: 18, backgroundColor: '#213B35', borderWidth: 1, borderColor: '#363C3F' }}>
+    <View style={{ width: '100%', maxWidth: 540, marginTop: 10, padding: 14, borderRadius: 18, backgroundColor: colors.tint, borderWidth: 1, borderColor: '#363C3F' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 11 }}>
         <View>
           <Text style={{ color: colors.white, fontSize: 13, fontWeight: '900' }}>Connection & stream quality</Text>
           <Text style={{ color: colors.muted, fontSize: 10, marginTop: 3 }}>{countryName} · radio directory snapshot</Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 14, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: '#102B28', borderWidth: 1, borderColor: '#28574D' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 14, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: '#142B3C', borderWidth: 1, borderColor: '#2D5266' }}>
           <View style={{ width: 6, height: 6, borderRadius: 4, backgroundColor: stats?.status === 'error' ? colors.coral : colors.green }} />
           <Text style={{ color: stats?.status === 'error' ? colors.coral : colors.green, fontSize: 9, fontWeight: '900' }}>{isLoading ? 'CHECKING' : stats.status === 'error' ? 'UNAVAILABLE' : 'DIRECTORY DATA'}</Text>
         </View>
@@ -159,7 +159,7 @@ export default function ExplorePage() {
     <AppShell>
       <PageHeader eyebrow="Explore the globe" title="Where should we tune in?" description="Find radio by country, check official TV and news links where available, and see local broadcast times around the world." right={<Pressable onPress={pickRandom} style={{ backgroundColor: colors.yellow, borderRadius: 14, paddingHorizontal: 15, paddingVertical: 12 }}><Text style={{ color: colors.ink, fontWeight: '900' }}>Surprise me</Text></Pressable>} />
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
-        {(['globe', 'list'] as const).map((item) => <Pressable key={item} onPress={() => setMode(item)} accessibilityRole="button" accessibilityState={{ selected: mode === item }} style={{ borderRadius: 13, paddingHorizontal: 15, paddingVertical: 10, borderWidth: 1, borderColor: mode === item ? colors.blue : colors.line, backgroundColor: mode === item ? '#213B35' : colors.panel }}><Text style={{ color: mode === item ? colors.white : colors.muted, fontWeight: '800', fontSize: 12 }}>{item === 'globe' ? '◉  Interactive globe' : '☷  Country list'}</Text></Pressable>)}
+        {(['globe', 'list'] as const).map((item) => <Pressable key={item} onPress={() => setMode(item)} accessibilityRole="button" accessibilityState={{ selected: mode === item }} style={{ borderRadius: 13, paddingHorizontal: 15, paddingVertical: 10, borderWidth: 1, borderColor: mode === item ? colors.blue : colors.line, backgroundColor: mode === item ? colors.tint : colors.panel }}><Text style={{ color: mode === item ? colors.white : colors.muted, fontWeight: '800', fontSize: 12 }}>{item === 'globe' ? '◉  Interactive globe' : '☷  Country list'}</Text></Pressable>)}
       </View>
       {loading ? <ActivityIndicator color={colors.blue} style={{ padding: 28 }} /> : null}
       {error ? <Text style={{ color: colors.coral, marginVertical: 12 }}>{error}</Text> : null}
@@ -167,7 +167,7 @@ export default function ExplorePage() {
         <View style={{ borderRadius: 24, padding: width < 600 ? 15 : 24, marginBottom: 22, backgroundColor: '#15181A', borderWidth: 1, borderColor: '#363C3F', alignItems: 'center' }}>
           <View style={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <View><Text style={{ color: colors.white, fontSize: 16, fontWeight: '900' }}>World media explorer</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>Radio listings and verified official TV/news links</Text></View>
-            <View style={{ borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#173529', borderWidth: 1, borderColor: '#2A6C53' }}><Text style={{ color: colors.green, fontSize: 10, fontWeight: '900' }}>{plottedCountries.length} countries mapped</Text></View>
+            <View style={{ borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: '#182D40', borderWidth: 1, borderColor: '#395D75' }}><Text style={{ color: colors.accent, fontSize: 10, fontWeight: '900' }}>{plottedCountries.length} countries mapped</Text></View>
           </View>
           <SignalGlobe countries={plottedCountries} selectedCode={selected?.iso_3166_1} onSelect={setSelected} diameter={diameter} stations={stations} activeStation={currentStation} onStation={station=>router.push({pathname:'/station/[uuid]',params:{uuid:station.stationuuid}})} />
           {selected ? <View style={{ width: '100%', maxWidth: 540, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 17, backgroundColor: '#25292C', borderWidth: 1, borderColor: '#363C3F' }}>
@@ -177,10 +177,10 @@ export default function ExplorePage() {
           </View> : <Text style={{ color: colors.muted }}>Choose a marked country to open its profile.</Text>}
         </View>
       ) : null}
-      {selected ? <View style={{padding:18,borderRadius:22,backgroundColor:'#213B35',borderWidth:1,borderColor:'#363C3F',marginBottom:22}}>
+      {selected ? <View style={{padding:18,borderRadius:22,backgroundColor:colors.tint,borderWidth:1,borderColor:'#363C3F',marginBottom:22}}>
         <Text style={{color:colors.white,fontSize:21,fontWeight:'900'}}>{flagFor(selected.iso_3166_1)} {selected.name}</Text>
         <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginVertical:12}}>
-          {(['radio','news','tv','movies'] as const).map(c=><Pressable key={c} onPress={()=>setCategory(c)} accessibilityState={{selected:c===category}} style={{padding:11,borderRadius:12,backgroundColor:c===category?'#213B35':colors.panel,borderWidth:1,borderColor:c===category?colors.blue:colors.line}}><Text style={{color:colors.white,fontWeight:'800'}}>{{radio:'Radio',news:'News radio',tv:'TV & news',movies:'Movies'}[c]}</Text></Pressable>)}
+          {(['radio','news','tv','movies'] as const).map(c=><Pressable key={c} onPress={()=>setCategory(c)} accessibilityState={{selected:c===category}} style={{padding:11,borderRadius:12,backgroundColor:c===category?colors.tint:colors.panel,borderWidth:1,borderColor:c===category?colors.blue:colors.line}}><Text style={{color:colors.white,fontWeight:'800'}}>{{radio:'Radio',news:'News radio',tv:'TV & news',movies:'Movies'}[c]}</Text></Pressable>)}
         </View>
         <ConnectionSummary countryName={selected.name} stats={stats?.countryCode===code?stats:null}/>
         {category==='radio'||category==='news'?<>
@@ -206,7 +206,7 @@ export default function ExplorePage() {
       <TextInput value={query} onChangeText={(value) => { setQuery(value); setShowAll(false); }} placeholder="Search a country or code" placeholderTextColor="#A9B3B6" accessibilityLabel="Search countries" style={{ height: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.panel, color: colors.white, paddingHorizontal: 14, marginBottom: 14 }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 20 }}>
         {visibleCountries.map((country) => (
-          <View key={country.iso_3166_1} style={{ flexGrow: 1, flexBasis: width >= 1200 ? '30%' as never : width >= 700 ? '45%' as never : '100%' as never, minWidth: width >= 1200 ? 260 : width >= 700 ? 240 : undefined, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, backgroundColor: selected?.iso_3166_1 === country.iso_3166_1 ? '#213B35' : '#1C1F22', borderWidth: 1, borderColor: selected?.iso_3166_1 === country.iso_3166_1 ? colors.accent : '#363C3F', borderLeftWidth: selected?.iso_3166_1 === country.iso_3166_1 ? 3 : 1 }}>
+          <View key={country.iso_3166_1} style={{ flexGrow: 1, flexBasis: width >= 1200 ? '30%' as never : width >= 700 ? '45%' as never : '100%' as never, minWidth: width >= 1200 ? 260 : width >= 700 ? 240 : undefined, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, backgroundColor: selected?.iso_3166_1 === country.iso_3166_1 ? colors.tint : '#1C1F22', borderWidth: 1, borderColor: selected?.iso_3166_1 === country.iso_3166_1 ? colors.accent : '#363C3F', borderLeftWidth: selected?.iso_3166_1 === country.iso_3166_1 ? 3 : 1 }}>
             <Text style={{ fontSize: 23 }}>{flagFor(country.iso_3166_1)}</Text>
             <Pressable onPress={() => setSelected(country)} style={{ flex: 1 }} accessibilityLabel={`Select ${country.name}`}>
               <Text numberOfLines={2} style={{ color: colors.white, fontSize: 13, lineHeight: 17, fontWeight: '900' }}>{country.name}</Text>

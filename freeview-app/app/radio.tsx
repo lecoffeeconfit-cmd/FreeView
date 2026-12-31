@@ -69,7 +69,7 @@ export default function RadioPage(){
   const group=BAND_OPTIONS.find(b=>b.id===applied.band);
   return <AppShell>
     <PageHeader eyebrow="Global signal" title="Tune in. Anywhere." description="Find local and international radio by broadcast type, language or location."/>
-    <View style={{padding:17,borderRadius:22,backgroundColor:'#213B35',borderColor:'#363C3F',borderWidth:1,marginBottom:18}}>
+    <View style={{padding:17,borderRadius:22,backgroundColor:colors.tint,borderColor:'#363C3F',borderWidth:1,marginBottom:18}}>
       <Text style={{color:colors.blue,fontWeight:'900',fontSize:11,letterSpacing:1.1,marginBottom:8}}>CHOOSE YOUR BAND</Text>
       <RadioBandPicker value={filters.band} onChange={band=>update({band},true)}/>
       <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'flex-start',gap:9}}>
@@ -85,15 +85,15 @@ export default function RadioPage(){
         <Pressable onPress={saveArea} style={chip}><Text style={{color:colors.muted,fontWeight:'800'}}>Save my area</Text></Pressable>
       </View>:null}
       <View style={{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:12}}>
-        {savedArea?<Pressable onPress={()=>update({...savedArea},true)} style={chip}><Text style={{color:colors.green,fontWeight:'800'}}>My area · {savedArea.region||savedArea.country}</Text></Pressable>:null}
+        {savedArea?<Pressable onPress={()=>update({...savedArea},true)} style={chip}><Text style={{color:colors.accent,fontWeight:'800'}}>My area · {savedArea.region||savedArea.country}</Text></Pressable>:null}
         <Pressable onPress={()=>{setFilters(empty);void load(empty);setAreaNotice('')}} style={chip}><Text style={{color:colors.muted,fontWeight:'800'}}>Reset filters</Text></Pressable>
       </View>
       {areaNotice?<Text style={{color:colors.green,fontSize:12,marginTop:8}}>{areaNotice}</Text>:null}
     </View>
-    <View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginBottom:16}}>{genres.map(genre=><Pressable key={genre} onPress={()=>update({genre},true)} accessibilityState={{selected:filters.genre===genre}} style={{borderRadius:18,paddingHorizontal:12,paddingVertical:8,borderWidth:1,borderColor:filters.genre===genre?colors.blue:colors.line,backgroundColor:filters.genre===genre?'#213B35':colors.panel}}><Text style={{color:filters.genre===genre?colors.white:colors.muted,fontWeight:'800',fontSize:12}}>{genre}</Text></Pressable>)}</View>
-    {applied.band==='satellite'?<View style={{padding:14,marginBottom:14,borderRadius:15,backgroundColor:'#213B35',borderWidth:1,borderColor:'#363C3F'}}><Text style={{color:colors.white,fontWeight:'800',marginBottom:5}}>Free satellite radio · official online listening</Text><Text style={{color:colors.muted,fontSize:12,lineHeight:18}}>These listings appear on subscription-free satellite services. Listen through the broadcaster's web page; satellite reception itself requires compatible hardware and coverage. Paid satellite services are not unlocked.</Text></View>:null}
+    <View style={{flexDirection:'row',flexWrap:'wrap',gap:7,marginBottom:16}}>{genres.map(genre=><Pressable key={genre} onPress={()=>update({genre},true)} accessibilityState={{selected:filters.genre===genre}} style={{borderRadius:18,paddingHorizontal:12,paddingVertical:8,borderWidth:1,borderColor:filters.genre===genre?colors.blue:colors.line,backgroundColor:filters.genre===genre?colors.tint:colors.panel}}><Text style={{color:filters.genre===genre?colors.white:colors.muted,fontWeight:'800',fontSize:12}}>{genre}</Text></Pressable>)}</View>
+    {applied.band==='satellite'?<View style={{padding:14,marginBottom:14,borderRadius:15,backgroundColor:colors.tint,borderWidth:1,borderColor:'#363C3F'}}><Text style={{color:colors.white,fontWeight:'800',marginBottom:5}}>Free satellite radio · official online listening</Text><Text style={{color:colors.muted,fontSize:12,lineHeight:18}}>These listings appear on subscription-free satellite services. Listen through the broadcaster's web page; satellite reception itself requires compatible hardware and coverage. Paid satellite services are not unlocked.</Text></View>:null}
     <RadioControls/>
-    {currentStation?<Text style={{color:colors.green,fontSize:12,fontWeight:'800',marginBottom:10}}>{playerLoading?'Connecting to':playing?'Now playing':'Selected'}: {currentStation.name}</Text>:null}
+    {currentStation?<Text style={{color:colors.accent,fontSize:12,fontWeight:'800',marginBottom:10}}>{playerLoading?'Connecting to':playing?'Now playing':'Selected'}: {currentStation.name}</Text>:null}
     {playbackError?<Text style={{color:colors.coral,marginBottom:12}}>{playbackError}</Text>:null}
     {curated.length?<View style={{marginBottom:20}}><Text style={{color:colors.white,fontSize:18,fontWeight:'900',marginBottom:5}}>Official listening destinations</Text><Text style={{color:colors.muted,fontSize:12,marginBottom:9}}>Broadcaster-published sources · available independently of the radio directory.</Text><View style={{gap:8}}>{curated.map(station=><StationCard key={station.stationuuid} station={station} onPlay={()=>playStation(station)} saved={isStationSaved(station.stationuuid)} onSave={()=>toggleStation(station)}/>)}</View></View>:null}
     {applied.band!=='satellite'?<><Text style={{color:colors.white,fontSize:18,fontWeight:'900',marginBottom:6}}>{group?.label||'Radio'} · community directory</Text><Text style={{color:colors.muted,fontSize:12,lineHeight:18,marginBottom:9}}>AM/FM classifications use reported names, tags and frequencies. Web playback depends on the station, territory and browser.</Text></>:null}

@@ -95,14 +95,14 @@ export function SignalGlobe({ countries, selectedCode, onSelect, diameter, stati
       {stationPoints.map(({ station, point }) => {
         const isActive = activeStation?.stationuuid === station.stationuuid;
         const size = isActive ? 10 : 6;
-        return <Pressable key={`station-${station.stationuuid}`} onPress={() => onStation?.(station)} accessibilityRole="button" accessibilityLabel={`Open ${station.name}`} hitSlop={6} style={{ position: 'absolute', left: `${point.x}%`, top: `${point.y}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderRadius: size, borderWidth: isActive ? 2 : 1, borderColor: '#F8FBF9', backgroundColor: isActive ? '#FFD18C' : '#73E4AA', shadowColor: isActive ? '#FFD18C' : '#73E4AA', shadowOpacity: 0.85, shadowRadius: 7, elevation: 5 }} />;
+        return <Pressable key={`station-${station.stationuuid}`} onPress={() => onStation?.(station)} accessibilityRole="button" accessibilityLabel={`Open ${station.name}`} hitSlop={6} style={{ position: 'absolute', left: `${point.x}%`, top: `${point.y}%`, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderRadius: size, borderWidth: isActive ? 2 : 1, borderColor: '#F8FBF9', backgroundColor: isActive ? '#FFD18C' : '#C9B4F4', shadowColor: isActive ? '#FFD18C' : '#C9B4F4', shadowOpacity: 0.85, shadowRadius: 7, elevation: 5 }} />;
       })}
       {selectedCode ? (() => {
         const selectedLocation = countryCoordinates.get(selectedCode);
         const point = selectedLocation?.latitude != null && selectedLocation.longitude != null ? project(selectedLocation.latitude, selectedLocation.longitude) : null;
         return point ? <Animated.View pointerEvents="none" style={{ position: 'absolute', left: `${point.x}%`, top: `${point.y}%`, width: 23, height: 23, marginLeft: -11.5, marginTop: -11.5, borderRadius: 12, borderWidth: 2, borderColor: '#FFD18C', opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.12, 0.72] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1.35] }) }] }} /> : null;
       })() : null}
-      <View pointerEvents="none" style={{ position: 'absolute', top: 11, right: 11, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: '#071722', borderWidth: 1, borderColor: '#356B78' }}><Text style={{ color: '#A6EDC6', fontSize: 8, fontWeight: '900', letterSpacing: 0.8 }}>WORLD MEDIA</Text></View>
+      <View pointerEvents="none" style={{ position: 'absolute', top: 11, right: 11, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 5, backgroundColor: '#071722', borderWidth: 1, borderColor: '#356B78' }}><Text style={{ color: '#83E4ED', fontSize: 8, fontWeight: '900', letterSpacing: 0.8 }}>WORLD MEDIA</Text></View>
     </View>
     <View pointerEvents="none" style={{ position: 'absolute', bottom: 2, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: '#101B24', borderWidth: 1, borderColor: '#314552' }}><Text style={{ color: '#A9B3B6', fontSize: 10, fontWeight: '700' }}>Tap a glowing point to explore a location</Text></View>
   </View>;

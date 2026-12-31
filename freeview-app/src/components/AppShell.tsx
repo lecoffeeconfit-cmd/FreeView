@@ -15,13 +15,13 @@ const navigation: { href:string; label:string; short?:string; icon:MediaIconName
   { href: '/library', label: 'My Library', short: 'Library', icon: 'library' },
 ];
 
-// Independent navigation accents complement the cyan and gold in the FreeView logo.
+// Navigation accents use the same brand colors as the rest of FreeView.
 const navColors = {
-  surface: '#15181B',
+  surface: colors.inkSoft,
   hover: '#242A2E',
-  selection: '#20333A',
-  selectionLine: '#37525A',
-  accent: '#83E4ED',
+  selection: colors.tint,
+  selectionLine: colors.tintLine,
+  accent: colors.accent,
 };
 
 function useReduceMotion() {

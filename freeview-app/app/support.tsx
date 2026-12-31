@@ -102,7 +102,7 @@ export default function SupportPage() {
   return <AppShell>
     <PageHeader eyebrow="FreeView help" title="Support and station review" description="Report a broken or unsafe directory entry, or suggest a station for review. FreeView only lists a submitted station after its source and access terms are checked." />
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
-      {([{ id: 'report', title: 'Report a station' }, { id: 'submit', title: 'Suggest a station' }] as const).map((option) => <Pressable key={option.id} onPress={() => { setKind(option.id); setNotice(''); setError(''); }} accessibilityRole="button" accessibilityState={{ selected: kind === option.id }} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 13, borderWidth: 1, borderColor: kind === option.id ? colors.blue : colors.line, backgroundColor: kind === option.id ? '#213B35' : colors.panel }}><Text style={{ color: kind === option.id ? colors.white : colors.muted, fontWeight: '800' }}>{option.title}</Text></Pressable>)}
+      {([{ id: 'report', title: 'Report a station' }, { id: 'submit', title: 'Suggest a station' }] as const).map((option) => <Pressable key={option.id} onPress={() => { setKind(option.id); setNotice(''); setError(''); }} accessibilityRole="button" accessibilityState={{ selected: kind === option.id }} style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 13, borderWidth: 1, borderColor: kind === option.id ? colors.blue : colors.line, backgroundColor: kind === option.id ? colors.tint : colors.panel }}><Text style={{ color: kind === option.id ? colors.white : colors.muted, fontWeight: '800' }}>{option.title}</Text></Pressable>)}
     </View>
 
     <View style={{ maxWidth: 760, borderRadius: 22, padding: 19, backgroundColor: '#1C1F22', borderWidth: 1, borderColor: '#363C3F', marginBottom: 22 }}>
@@ -118,7 +118,7 @@ export default function SupportPage() {
         <Text style={{ color: colors.muted, fontSize: 12, fontWeight: '800', marginTop: 14, marginBottom: 7 }}>Reason</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>{[
           ['broken_stream', 'Stream is broken'], ['wrong_metadata', 'Wrong information'], ['rights_or_safety', 'Rights or safety concern'], ['other', 'Other'],
-        ].map(([value, label]) => <Pressable key={value} onPress={() => setCategory(value)} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: category === value ? colors.blue : colors.line, backgroundColor: category === value ? '#213B35' : '#15181A' }}><Text style={{ color: category === value ? colors.white : colors.muted, fontSize: 11, fontWeight: '800' }}>{label}</Text></Pressable>)}</View>
+        ].map(([value, label]) => <Pressable key={value} onPress={() => setCategory(value)} style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: category === value ? colors.blue : colors.line, backgroundColor: category === value ? colors.tint : '#15181A' }}><Text style={{ color: category === value ? colors.white : colors.muted, fontSize: 11, fontWeight: '800' }}>{label}</Text></Pressable>)}</View>
         <Field label="Details (optional)" value={details} onChangeText={setDetails} placeholder="What happened? Please do not include private information." multiline />
       </> : <>
         <Text style={{ color: colors.white, fontSize: 18, fontWeight: '900' }}>Suggest a station</Text>

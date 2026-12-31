@@ -41,15 +41,15 @@ export function HomeCountryList() {
     return countries.filter((country) => country.name.toLocaleLowerCase().includes(term) || country.iso_3166_1.toLowerCase().includes(term));
   }, [countries, query]);
 
-  return <View style={{ padding: 16, marginBottom: 26, borderRadius: 20, backgroundColor: '#17211E', borderWidth: 1, borderColor: '#344C40' }}>
+  return <View style={{ padding: 16, marginBottom: 26, borderRadius: 20, backgroundColor: colors.sapphirePanel, borderWidth: 1, borderColor: colors.sapphireLine }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 13 }}>
-      <View style={{ width: 43, height: 43, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#213B35', borderWidth: 1, borderColor: '#426551' }}><MediaIcon name="globe" color={colors.accent} size={23} /></View>
+      <View style={{ width: 43, height: 43, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.tint, borderWidth: 1, borderColor: colors.tintLine }}><MediaIcon name="globe" color={colors.accent} size={23} /></View>
       <View style={{ flex: 1, minWidth: 190 }}>
         <Text style={{ color: colors.accent, fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>EXPLORE THE WORLD</Text>
         <Text style={{ color: colors.white, fontSize: 19, fontWeight: '900', marginTop: 3 }}>Choose a country</Text>
         <Text style={{ color: colors.muted, fontSize: 12, lineHeight: 17, marginTop: 3 }}>Open its radio, local time and available media.</Text>
       </View>
-      <Pressable onPress={() => router.push('/explore')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, backgroundColor: '#213B35', borderWidth: 1, borderColor: '#426551' }}>
+      <Pressable onPress={() => router.push('/explore')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, backgroundColor: colors.tint, borderWidth: 1, borderColor: colors.tintLine }}>
         <Text style={{ color: colors.accent, fontSize: 12, fontWeight: '800' }}>Open globe</Text><MediaIcon name="arrow" color={colors.accent} size={14} />
       </Pressable>
     </View>
@@ -66,7 +66,7 @@ export function HomeCountryList() {
         onPress={() => router.push({ pathname: '/country/[code]', params: { code: country.iso_3166_1 } })}
         accessibilityRole="link"
         accessibilityLabel={`Open ${country.name}, ${country.stationcount} directory radio stations`}
-        style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 12, backgroundColor: pressed ? '#28483B' : '#1C2421', borderWidth: 1, borderColor: pressed ? colors.accent : '#303D37', borderLeftWidth: 3, borderLeftColor: pressed ? colors.accent : '#395344' })}
+        style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 12, backgroundColor: pressed ? '#21384A' : '#1B232E', borderWidth: 1, borderColor: pressed ? colors.accent : '#303E4E', borderLeftWidth: 3, borderLeftColor: pressed ? colors.accent : colors.tintLine })}
       >
         <Text style={{ width: 30, textAlign: 'center', fontSize: 21 }}>{flagFor(country.iso_3166_1)}</Text>
         <View style={{ flex: 1, minWidth: 0 }}>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image } from 'react-native';
+import { colors } from '../theme';
 import { WORLD_COUNTRIES } from '../data/worldCatalog';
 import earthPolygons from '../data/earthPolygons.json';
 import type { GlobeProps } from './SignalGlobe';
@@ -13,10 +14,10 @@ type Point = { x: number; y: number; country?: Country; station?: RadioStation }
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const wrap = (v: number) => ((v + 180) % 360 + 360) % 360 - 180;
 const styles = {
-  cinematic: { water: '#123139', land: '#388B75', border: '#8cd4b6', grid: '#2e565c' },
+  cinematic: { water: '#10243D', land: '#267CA9', border: '#77D7ED', grid: '#2E4566' },
   radar: { water: '#071d30', land: '#123d4c', border: '#2c9bb5', grid: '#24617b' },
-  friendly: { water: '#216a98', land: '#5ca986', border: '#c1e1b0', grid: '#529dba' },
-  map: { water: '#103652', land: '#2b746b', border: '#699f9b', grid: '#28536b' },
+  friendly: { water: '#235D93', land: '#64B7DF', border: '#D1F0FA', grid: '#529DBA' },
+  map: { water: '#103652', land: '#326D9A', border: '#79B8D3', grid: '#28536B' },
 };
 function texture(mode: Mode) {
   const c = document.createElement('canvas'); c.width = TW; c.height = TH;
@@ -98,14 +99,14 @@ export function SignalGlobe({countries, selectedCode, onSelect, diameter, statio
     const cosLat=Math.cos(camera.lat*RAD),sinLat=Math.sin(camera.lat*RAD),lon=camera.lon*RAD;
     const marks: Point[]=[];
     ctx.clearRect(0,0,w,h);
-    const bg=ctx.createRadialGradient(cx,cy,25,cx,cy,320);bg.addColorStop(0,hero?'rgba(51,139,112,.24)':'#1a3936');bg.addColorStop(1,hero?'rgba(12,24,22,0)':'#10191a');
+    const bg=ctx.createRadialGradient(cx,cy,25,cx,cy,320);bg.addColorStop(0,hero?'rgba(51,112,185,.24)':'#182D47');bg.addColorStop(1,hero?'rgba(12,21,39,0)':'#101827');
     ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
     for(let i=0;i<(hero?48:90);i++){let x=(i*137.53)%w,y=(i*i*17.33)%h;ctx.fillStyle=i%7===0?'#91b9d0':'#344e67';ctx.fillRect(x,y,i%7===0?1.6:0.8,i%7===0?1.6:0.8);}
     if(hero){
       ctx.save();ctx.translate(cx,cy);ctx.rotate(-.32);
-      ctx.strokeStyle='rgba(166,237,198,.25)';ctx.lineWidth=1;
+      ctx.strokeStyle='rgba(255,209,140,.36)';ctx.lineWidth=1;
       ctx.beginPath();ctx.ellipse(0,0,radius+35,radius*.77,0,0,Math.PI*2);ctx.stroke();
-      ctx.strokeStyle='rgba(166,237,198,.12)';ctx.beginPath();ctx.arc(0,0,radius+19,0,Math.PI*2);ctx.stroke();ctx.restore();
+      ctx.strokeStyle='rgba(131,228,237,.18)';ctx.beginPath();ctx.arc(0,0,radius+19,0,Math.PI*2);ctx.stroke();ctx.restore();
     }
     if(mode==='map'){
       const map=document.createElement('canvas');map.width=TW;map.height=TH;map.getContext('2d')?.putImageData(tex,0,0);
@@ -132,7 +133,7 @@ export function SignalGlobe({countries, selectedCode, onSelect, diameter, statio
         }
       }
       tc.putImageData(pixels,0,0);
-      ctx.save();ctx.shadowColor='#72dfba';ctx.shadowBlur=22;ctx.strokeStyle='#a6edc6';ctx.lineWidth=1.5;
+      ctx.save();ctx.shadowColor='#62C9F4';ctx.shadowBlur=22;ctx.strokeStyle=colors.accent;ctx.lineWidth=1.5;
       ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.stroke();ctx.restore();
       ctx.drawImage(temp,cx-radius,cy-radius,radius*2,radius*2);
     }
@@ -152,7 +153,7 @@ export function SignalGlobe({countries, selectedCode, onSelect, diameter, statio
       const c=coords.get(country.iso_3166_1);if(c?.latitude==null||c.longitude==null)continue;
       const p=project(c.latitude,c.longitude);if(!p)continue;
       const active=country.iso_3166_1===selectedCode;
-      dot({...p,country},active?'#ffd18c':hero?'#a6edc6':country.stationcount>0?'#79cfe6':'#9ab0ad',active?5:hero?3.4:2.5,active||hero);
+      dot({...p,country},active?'#ffd18c':hero?colors.accent:country.stationcount>0?'#79cfe6':'#9AADC0',active?5:hero?3.4:2.5,active||hero);
     }
     // Plot only coordinates returned by the station directory. Country markers are regional reference points.
     const stationGroups=new Map<string,{point:Point;count:number}>();
@@ -163,7 +164,7 @@ export function SignalGlobe({countries, selectedCode, onSelect, diameter, statio
       const old=stationGroups.get(key);if(old)old.count++;else stationGroups.set(key,{point:{...p,station},count:1});
     }
     for(const group of stationGroups.values()){
-      dot(group.point,'#63e4a7',group.count>1?5:3.5,false);
+      dot(group.point,colors.violet,group.count>1?5:3.5,false);
       if(group.count>1){ctx.fillStyle='#071c28';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillText(String(group.count),group.point.x,group.point.y+3);}
     }
     if(activeStation&&typeof activeStation.geo_lat==='number'&&typeof activeStation.geo_long==='number'){
@@ -181,9 +182,9 @@ export function SignalGlobe({countries, selectedCode, onSelect, diameter, statio
   const button:React.CSSProperties={background:'#25292c',border:'1px solid #363c3f',borderRadius:10,color:'#f5f7f6',padding:'9px 12px',fontWeight:700,cursor:'pointer',fontSize:13};
   return <div ref={frame} style={{width:'100%',maxWidth:hero?diameter:diameter+160,margin:hero?'0 auto':'16px auto',color:'#a9b3b6',fontFamily:'system-ui, sans-serif'}}>
     {!hero&&<div style={{display:'flex',justifyContent:'center',gap:6,flexWrap:'wrap',marginBottom:10}}>
-      {(['cinematic','radar','friendly','map'] as const).map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);savePrefs(m,quality,spin);}} style={{...button,borderColor:mode===m?'#a6edc6':'#363c3f',color:mode===m?'#a6edc6':'#f5f7f6'}}>{{cinematic:'Cinematic Earth',radar:'Signal radar',friendly:'Friendly Earth',map:'2D map'}[m]}</button>)}
+      {(['cinematic','radar','friendly','map'] as const).map(m=><button key={m} aria-pressed={mode===m} onClick={()=>{setMode(m);savePrefs(m,quality,spin);}} style={{...button,borderColor:mode===m?colors.accent:'#363c3f',color:mode===m?colors.accent:'#f5f7f6'}}>{{cinematic:'Cinematic Earth',radar:'Signal radar',friendly:'Friendly Earth',map:'2D map'}[m]}</button>)}
     </div>}
-    {ready?<canvas ref={canvas} width={SIZE} height={SIZE} aria-label={hero?'Interactive globe. Drag or use arrow keys to rotate, tap a country marker, or press Enter to explore all countries.':'Interactive world map; drag or use arrow keys to rotate, select a location marker. The country list below is a keyboard accessible alternative.'} tabIndex={0} style={{width:'100%',maxHeight:hero?diameter:diameter+80,objectFit:'contain',display:'block',borderRadius:22,touchAction:hero?'pan-y':'none',cursor:'grab',background:hero?'transparent':'#10191a'}}
+    {ready?<canvas ref={canvas} width={SIZE} height={SIZE} aria-label={hero?'Interactive globe. Drag or use arrow keys to rotate, tap a country marker, or press Enter to explore all countries.':'Interactive world map; drag or use arrow keys to rotate, select a location marker. The country list below is a keyboard accessible alternative.'} tabIndex={0} style={{width:'100%',maxHeight:hero?diameter:diameter+80,objectFit:'contain',display:'block',borderRadius:22,touchAction:hero?'pan-y':'none',cursor:'grab',background:hero?'transparent':'#101827'}}
       onPointerEnter={()=>{hovering.current=true;}}
       onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.current.size===2){const [a,b]=[...pointers.current.values()];pinch.current=Math.hypot(a.x-b.x,a.y-b.y);}drag.current={x:e.clientX,y:e.clientY,lon:camera.lon,lat:camera.lat,moved:false};}}
       onPointerMove={e=>{if(pointers.current.has(e.pointerId))pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -196,9 +197,9 @@ export function SignalGlobe({countries, selectedCode, onSelect, diameter, statio
     />:hero?<button onClick={onOpen} aria-label="Explore the world map" style={{background:'transparent',border:0,width:'100%',padding:0,cursor:'pointer'}}><Image source={require('../assets/home-earth.png')} resizeMode="contain" style={{width:'100%',aspectRatio:1}}/></button>:<div style={{padding:32,textAlign:'center'}}>Map rendering is unavailable. Use the country directory below.</div>}
     {hero?<div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,minHeight:36,flexWrap:'wrap'}}>
       <span style={{color:'#a9b3b6',fontSize:12}}>{ready?(hover||'Drag to rotate · Tap a country'):'Explore the world map'}</span>
-      {ready&&<button style={{...button,padding:'6px 10px',fontSize:12,background:'#253c34'}} onClick={()=>setSpin(s=>!s)} aria-label={spin?'Pause globe rotation':'Rotate globe'}>{spin?'Ⅱ Pause':'↻ Rotate'}</button>}
+      {ready&&<button style={{...button,padding:'6px 10px',fontSize:12,background:colors.tint}} onClick={()=>setSpin(s=>!s)} aria-label={spin?'Pause globe rotation':'Rotate globe'}>{spin?'Ⅱ Pause':'↻ Rotate'}</button>}
     </div>:<>
-    <div style={{textAlign:'center',fontSize:13,minHeight:20,marginTop:8,color:'#a6edc6'}}>{hover||'Drag to rotate · pinch or use + / − to zoom · tap a marker'}</div>
+    <div style={{textAlign:'center',fontSize:13,minHeight:20,marginTop:8,color:colors.accent}}>{hover||'Drag to rotate · pinch or use + / − to zoom · tap a marker'}</div>
     <div style={{display:'flex',gap:7,flexWrap:'wrap',justifyContent:'center',marginTop:8}}>
       <button style={button} title="Zoom out" onClick={()=>changeZoom(-.2)}>−</button><button style={button} title="Zoom in" onClick={()=>changeZoom(.2)}>+</button>
       <button style={button} onClick={()=>{setZoom(1);setCamera({lon:0,lat:15});setSpin(false);}}>Reset</button>
@@ -206,7 +207,7 @@ export function SignalGlobe({countries, selectedCode, onSelect, diameter, statio
       <button style={button} onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen?.();else void frame.current?.requestFullscreen?.().catch(()=>{});}}>Fullscreen</button>
       <select aria-label="Graphics quality" style={button} value={quality} onChange={e=>{const q=e.target.value as typeof quality;setQuality(q);savePrefs(mode,q,spin);}}><option value="balanced">Balanced</option><option value="high">High quality</option><option value="battery">Battery saver</option></select>
     </div>
-    <div style={{textAlign:'center',fontSize:11,marginTop:9,lineHeight:1.5}}>● Blue: country directory · ● Green: station coordinates · Gold: selection / active station<br/>Made with Natural Earth · country markers are approximate references</div>
+    <div style={{textAlign:'center',fontSize:11,marginTop:9,lineHeight:1.5}}>● Blue: country directory · ● Violet: station coordinates · Gold: selection / active station<br/>Made with Natural Earth · country markers are approximate references</div>
     </>}
   </div>;
 }

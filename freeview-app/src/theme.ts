@@ -1,27 +1,30 @@
-// FreeView's cinema-inspired palette, shared by the browser and native screens.
+// FreeView's charcoal, sapphire and cyan palette, shared by browser and native screens.
 export const colors = {
   ink: '#101214',
-  inkSoft: '#151719',
+  inkSoft: '#15181B',
   panel: '#1C1F22',
   panelRaised: '#25292C',
   line: '#363C3F',
-  paper: '#F8FAF9',
+  paper: '#F8FAFC',
   muted: '#A9B3B6',
   mutedDark: '#697579',
   blue: '#79CFE6',
   blueDeep: '#368BA4',
-  accent: '#A6EDC6',
-  accentDark: '#254C3E',
-  // Preserve the original semantic token across existing actions.
-  yellow: '#A6EDC6',
-  yellowSoft: '#D8F6E6',
+  accent: '#83E4ED',
+  accentDark: '#59CADB',
+  // Legacy action tokens retain their role; use favorite for true gold accents.
+  yellow: '#83E4ED',
+  yellowSoft: '#D8F7FA',
   favorite: '#FFD18C',
-  green: '#A6EDC6',
+  green: '#8CD6A8',
   coral: '#FF8C8E',
   violet: '#C9B4F4',
-  white: '#F5F7F6',
+  white: '#F5F7FA',
   field: '#15181A',
-  tint: '#213B35',
+  tint: '#20333A',
+  tintLine: '#37525A',
+  sapphirePanel: '#152034',
+  sapphireLine: '#2D405B',
 };
 
 export const spacing = { xs: 6, sm: 10, md: 16, lg: 22, xl: 32, xxl: 46 };

@@ -5,12 +5,12 @@ import { colors } from '../theme';
 
 export function OfficialTvPlayer({ provider }: { provider: TvProvider }) {
   return (
-    <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#0B1110', borderWidth: 1, borderColor: colors.line }}>
+    <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: '#0B111A', borderWidth: 1, borderColor: colors.line }}>
       {provider.embedUrl ? (
         <iframe
           title={provider.name + ' official live stream'}
           src={provider.embedUrl}
-          style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', border: 0, backgroundColor: '#050706' }}
+          style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', border: 0, backgroundColor: '#05070D' }}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
